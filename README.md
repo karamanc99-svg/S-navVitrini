@@ -1,0 +1,2 @@
+# S-navVitrini
+Ösym sınav mantığında LGS,TYT VE TÜM KPSS SINAVLARI İÇİN HAZIRLANMIŞ 2027 YILI DENEMELERİS 
