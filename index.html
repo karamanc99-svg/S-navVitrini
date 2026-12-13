@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SınavVitrini – Dijital Deneme Setleri</title>
+  <title>SınavVitrini – Dijital Deneme Setleri ve Rehber</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
@@ -13,36 +13,64 @@
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <span class="text-2xl font-extrabold text-indigo-700 tracking-tight">SınavVitrini</span>
-        <p class="text-xs text-slate-500">ÖSYM formatında çözümlü dijital PDF deneme setleri</p>
+        <p class="text-xs text-slate-500">ÖSYM formatında çözümlü dijital PDF deneme setleri ve çalışma rehberi</p>
       </div>
-      <button onclick="openLinkModal()" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-100 transition">
-        Link Ayarları
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('products')" id="tabBtnProducts" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition">
+          Deneme Setleri
+        </button>
+        <button onclick="switchTab('blog')" id="tabBtnBlog" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition">
+          Rehber / Blog
+        </button>
+        <button onclick="openLinkModal()" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-100 transition">
+          Link Ayarları
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Ana Vitrin -->
+  <!-- Ana İçerik -->
   <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
-        Sınava Hazırlananlar İçin Dijital Deneme Vitrini
-      </h1>
-      <p class="text-slate-600 text-sm sm:text-base max-w-2xl mb-6">
-        KPSS Lisans, KPSS Ön Lisans, KPSS Ortaöğretim ve TYT için hazırlanmış çözümlü PDF denemeleri incele, örnek soruyu gör ve güvenli Shopier bağlantısı üzerinden hemen al.
-      </p>
 
-      <!-- Kategori Filtreleri -->
-      <div id="categoryFilters" class="flex flex-wrap gap-2">
-        <button onclick="filterProducts('Tümü')" data-cat="Tümü" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-indigo-700 text-white">Tümü</button>
-        <button onclick="filterProducts('KPSS Lisans')" data-cat="KPSS Lisans" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Lisans</button>
-        <button onclick="filterProducts('KPSS Ön Lisans')" data-cat="KPSS Ön Lisans" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Ön Lisans</button>
-        <button onclick="filterProducts('KPSS Ortaöğretim')" data-cat="KPSS Ortaöğretim" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Ortaöğretim</button>
-        <button onclick="filterProducts('TYT')" data-cat="TYT" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">TYT</button>
-      </div>
-    </section>
+    <!-- 1. BÖLÜM: DENEME SETLERİ VİTRİNİ -->
+    <div id="productsSection">
+      <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+          Sınava Hazırlananlar İçin Dijital Deneme Vitrini
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base max-w-2xl mb-6">
+          KPSS Lisans, KPSS Ön Lisans, KPSS Ortaöğretim ve TYT için hazırlanmış çözümlü PDF denemeleri incele, örnek soruyu gör ve güvenli Shopier bağlantısı üzerinden hemen al.
+        </p>
 
-    <!-- Ürün Kartları -->
-    <section id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+        <!-- Kategori Filtreleri -->
+        <div id="categoryFilters" class="flex flex-wrap gap-2">
+          <button onclick="filterProducts('Tümü')" data-cat="Tümü" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-indigo-700 text-white">Tümü</button>
+          <button onclick="filterProducts('KPSS Lisans')" data-cat="KPSS Lisans" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Lisans</button>
+          <button onclick="filterProducts('KPSS Ön Lisans')" data-cat="KPSS Ön Lisans" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Ön Lisans</button>
+          <button onclick="filterProducts('KPSS Ortaöğretim')" data-cat="KPSS Ortaöğretim" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Ortaöğretim</button>
+          <button onclick="filterProducts('TYT')" data-cat="TYT" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">TYT</button>
+        </div>
+      </section>
+
+      <!-- Ürün Kartları -->
+      <section id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+    </div>
+
+    <!-- 2. BÖLÜM: REHBER / BLOG -->
+    <div id="blogSection" class="hidden">
+      <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+          Çalışma Düzeni ve Sınav Rehberi
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
+          Sınav hazırlığında süre yönetimi, deneme analizi ve düzenli tekrar için pratik notlar. Yazıların sonundaki bağlantılarla ilgili deneme setlerine doğrudan geçebilirsin.
+        </p>
+      </section>
+
+      <!-- Blog Kartları -->
+      <section id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></section>
+    </div>
+
   </main>
 
   <!-- Alt Bilgi -->
@@ -62,6 +90,28 @@
       <div id="sampleContent" class="text-sm text-slate-700 space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
       <div class="mt-5 flex justify-end">
         <button onclick="closeSampleModal()" class="px-4 py-2 bg-indigo-700 text-white text-sm font-semibold rounded-xl">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blog Yazısı Okuma Penceresi -->
+  <div id="articleModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-start gap-4 mb-4">
+        <div>
+          <span id="articleTag" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-2"></span>
+          <h3 id="articleTitle" class="text-xl font-bold text-slate-900"></h3>
+        </div>
+        <button onclick="closeArticleModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div id="articleBody" class="text-sm text-slate-700 space-y-3 leading-relaxed"></div>
+      <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="goToProductsFromArticle()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition">
+          İlgili Deneme Setlerini Gör
+        </button>
+        <button onclick="closeArticleModal()" class="px-4 py-2.5 border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl">
+          Kapat
+        </button>
       </div>
     </div>
   </div>
@@ -149,7 +199,100 @@
       }
     ];
 
+    const blogPosts = [
+      {
+        id: "deneme-analizi",
+        tag: "Çalışma Düzeni",
+        targetCategory: "Tümü",
+        title: "Deneme Çözdükten Sonra Netleri Artıran 4 Adımlı Analiz",
+        summary: "Sadece deneme çözmek yetmez; yanlış ve boş soruların nedenini ayırmak kısa sürede net farkı yaratır.",
+        body: [
+          "<p>Birçok aday deneme sınavını bitirip netini saydıktan sonra defteri kapatır. Oysa asıl gelişim deneme bittikten sonraki ilk 30 dakikada başlar.</p>",
+          "<p><strong>1. Bilgisizlik mi, dikkatsizlik mi?</strong> Yanlış yaptığın soruyu ikiye ayır: Konuyu hiç bilmediğin için mi kaçtı, yoksa soruyu hızlı okuduğun için mi?</p>",
+          "<p><strong>2. Boş bıraktığın soruları çöz:</strong> Süre yetmediği için boş kalan soruları süre tutmadan tekrar çöz; çoğu zaman yapabildiğini göreceksin.</p>",
+          "<p><strong>3. Tekrar listesi çıkar:</strong> Aynı konudan iki denemede üst üste yanlış çıkıyorsa o konuya kısa bir tekrar bloğu ayır.</p>",
+          "<p>Kendi hızını ve eksik konularını ölçmek için düzenli çözümlü deneme setleriyle pratik yapabilirsin.</p>"
+        ]
+      },
+      {
+        id: "kpss-tyt-zaman",
+        tag: "Sınav Stratejisi",
+        targetCategory: "KPSS Lisans",
+        title: "Sınavda Zaman Yönetimi: Takıldığın Soruda Nasıl Davranmalısın?",
+        summary: "Tek bir soruda dakikalar kaybetmek diğer kolay soruların süresini yer. Sınav anı için net bir kural koy.",
+        body: [
+          "<p>Sınavda en sık yapılan hata, çözemediğin bir soruya inatla tutunmaktır. Bir soruda 1–1,5 dakikayı geçtiğinde zihin yorulmaya ve panik başlamaya başlar.</p>",
+          "<p><strong>Tur tekniği uygula:</strong> İlk turda emin olduğun ve hızlı ilerleyen soruları çöz. Uzun görünen veya kararsız kaldığın soruyu işaretleyip geç.</p>",
+          "<p><strong>İkinci turda geri dön:</strong> Kalan sürede işaretlediğin sorulara döndüğünde kafan daha rahat olur ve zaman baskısı azalır.</p>",
+          "<p>Bu düzeni sınava girmeden önce evdeki denemelerde denemek, sınav günü heyecanını büyük ölçüde azaltır.</p>"
+        ]
+      }
+    ];
+
     let activeCategory = "Tümü";
+    let activeArticleCategory = "Tümü";
+
+    function switchTab(tab) {
+      const productsSec = document.getElementById("productsSection");
+      const blogSec = document.getElementById("blogSection");
+      const btnProd = document.getElementById("tabBtnProducts");
+      const btnBlog = document.getElementById("tabBtnBlog");
+
+      if (tab === "blog") {
+        productsSec.classList.add("hidden");
+        blogSec.classList.remove("hidden");
+        btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
+        btnProd.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+        renderBlog();
+      } else {
+        blogSec.classList.add("hidden");
+        productsSec.classList.remove("hidden");
+        btnProd.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
+        btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+        renderProducts();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderBlog() {
+      const grid = document.getElementById("blogGrid");
+      grid.innerHTML = blogPosts.map(post => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3">${post.tag}</span>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">${post.title}</h2>
+            <p class="text-sm text-slate-600 mb-6">${post.summary}</p>
+          </div>
+          <div>
+            <button onclick="openArticleModal('${post.id}')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">
+              Yazıyı Oku
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openArticleModal(id) {
+      const post = blogPosts.find(p => p.id === id);
+      if (!post) return;
+      activeArticleCategory = post.targetCategory || "Tümü";
+      document.getElementById("articleTag").textContent = post.tag;
+      document.getElementById("articleTitle").textContent = post.title;
+      document.getElementById("articleBody").innerHTML = post.body.join("");
+      document.getElementById("articleModal").classList.remove("hidden");
+      document.getElementById("articleModal").classList.add("flex");
+    }
+
+    function closeArticleModal() {
+      document.getElementById("articleModal").classList.add("hidden");
+      document.getElementById("articleModal").classList.remove("flex");
+    }
+
+    function goToProductsFromArticle() {
+      closeArticleModal();
+      switchTab("products");
+      filterProducts(activeArticleCategory);
+    }
 
     function getSavedLinks() {
       try {
