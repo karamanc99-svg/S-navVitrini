@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SınavVitrini – Dijital Deneme Setleri ve Rehber</title>
+  <title>SınavVitrini – Dijital Deneme Setleri, Rehber ve Soru-Cevap</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
@@ -13,14 +13,17 @@
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <span class="text-2xl font-extrabold text-indigo-700 tracking-tight">SınavVitrini</span>
-        <p class="text-xs text-slate-500">ÖSYM formatında çözümlü dijital PDF deneme setleri ve çalışma rehberi</p>
+        <p class="text-xs text-slate-500">ÖSYM formatında çözümlü dijital PDF deneme setleri, çalışma rehberi ve soru-cevap</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button onclick="switchTab('products')" id="tabBtnProducts" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition">
           Deneme Setleri
         </button>
         <button onclick="switchTab('blog')" id="tabBtnBlog" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition">
           Rehber / Blog
+        </button>
+        <button onclick="switchTab('qa')" id="tabBtnQa" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition">
+          Soru - Cevap
         </button>
         <button onclick="openLinkModal()" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-100 transition">
           Link Ayarları
@@ -59,16 +62,78 @@
     <!-- 2. BÖLÜM: REHBER / BLOG -->
     <div id="blogSection" class="hidden">
       <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
-          Çalışma Düzeni ve Sınav Rehberi
-        </h1>
-        <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
-          Sınav hazırlığında süre yönetimi, deneme analizi ve düzenli tekrar için pratik notlar. Yazıların sonundaki bağlantılarla ilgili deneme setlerine doğrudan geçebilirsin.
-        </p>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+              Çalışma Düzeni ve Sınav Rehberi
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
+              Sınav hazırlığında süre yönetimi, deneme analizi ve düzenli tekrar için pratik notlar.
+            </p>
+          </div>
+          <button onclick="toggleNewPostBox()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+            + Yeni Yazı Yaz
+          </button>
+        </div>
+
+        <!-- Yeni Yazı Ekleme Kutusu -->
+        <div id="newPostBox" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-3">
+          <h2 class="text-base font-bold text-slate-900">Yeni Yazı Oluştur</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" id="postTitleInput" placeholder="Yazı başlığı (ör. KPSS Son 1 Ay Planı)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            <select id="postTagInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+              <option value="Çalışma Düzeni">Çalışma Düzeni</option>
+              <option value="Sınav Stratejisi">Sınav Stratejisi</option>
+              <option value="KPSS Rehberi">KPSS Rehberi</option>
+              <option value="TYT Rehberi">TYT Rehberi</option>
+            </select>
+          </div>
+          <textarea id="postSummaryInput" rows="2" placeholder="Kısa özet (kartta görünecek 1-2 cümle)..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
+          <textarea id="postBodyInput" rows="5" placeholder="Yazının tamamını buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button onclick="toggleNewPostBox()" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl">Vazgeç</button>
+            <button onclick="addNewPost()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold rounded-xl">Yazıyı Yayınla</button>
+          </div>
+        </div>
       </section>
 
       <!-- Blog Kartları -->
       <section id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></section>
+    </div>
+
+    <!-- 3. BÖLÜM: SORU - CEVAP -->
+    <div id="qaSection" class="hidden">
+      <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+          Öğrenci Soru - Cevap Alanı
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base max-w-2xl mb-6">
+          Sınav hazırlığı, çalışma düzeni veya deneme setleri hakkında soruyu kutuya yaz; yanıt hemen sorunun altında yayınlansın.
+        </p>
+
+        <!-- Öğrenci Soru Formu -->
+        <div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" id="studentNameInput" placeholder="Adın veya rumuzun (isteğe bağlı)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" />
+            <select id="studentExamInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+              <option value="KPSS Lisans">KPSS Lisans</option>
+              <option value="KPSS Ön Lisans">KPSS Ön Lisans</option>
+              <option value="KPSS Ortaöğretim">KPSS Ortaöğretim</option>
+              <option value="TYT">TYT</option>
+              <option value="Deneme Setleri">Deneme Setleri</option>
+            </select>
+          </div>
+          <textarea id="studentQuestionInput" rows="3" placeholder="Sorunu buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"></textarea>
+          <div class="flex justify-end">
+            <button onclick="submitStudentQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">
+              Soruyu Gönder
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sorular ve Hemen Altında Cevap Kutuları -->
+      <section id="qaList" class="space-y-4"></section>
     </div>
 
   </main>
@@ -199,7 +264,7 @@
       }
     ];
 
-    const blogPosts = [
+    const defaultBlogPosts = [
       {
         id: "deneme-analizi",
         tag: "Çalışma Düzeni",
@@ -229,26 +294,189 @@
       }
     ];
 
+    const defaultQuestions = [
+      {
+        id: "q-sample-1",
+        name: "Öğrenci",
+        exam: "KPSS Lisans",
+        question: "Haftada kaç genel deneme çözmek en verimli olur?",
+        answer: "Konuların çoğunu bitirdiysen haftada 2–3 deneme idealdir; her denemenin ardından yanlış ve boş soruların analizini mutlaka yapmalısın."
+      }
+    ];
+
+    function getBlogPosts() {
+      try {
+        const extra = JSON.parse(localStorage.getItem("sinavVitriniCustomPosts") || "[]");
+        return [...extra, ...defaultBlogPosts];
+      } catch {
+        return defaultBlogPosts;
+      }
+    }
+
+    function getQuestions() {
+      try {
+        const saved = localStorage.getItem("sinavVitriniQuestions");
+        if (saved) return JSON.parse(saved);
+        return defaultQuestions;
+      } catch {
+        return defaultQuestions;
+      }
+    }
+
+    function saveQuestions(list) {
+      try {
+        localStorage.setItem("sinavVitriniQuestions", JSON.stringify(list));
+      } catch {}
+    }
+
+    function submitStudentQuestion() {
+      const name = document.getElementById("studentNameInput").value.trim() || "Öğrenci";
+      const exam = document.getElementById("studentExamInput").value;
+      const question = document.getElementById("studentQuestionInput").value.trim();
+
+      if (!question) {
+        alert("Lütfen önce soruyu yaz.");
+        return;
+      }
+
+      const list = getQuestions();
+      list.unshift({
+        id: "q-" + Date.now(),
+        name,
+        exam,
+        question,
+        answer: ""
+      });
+      saveQuestions(list);
+
+      document.getElementById("studentQuestionInput").value = "";
+      renderQuestions();
+    }
+
+    function saveAnswerForQuestion(id) {
+      const input = document.getElementById("answer-input-" + id);
+      if (!input) return;
+      const answerText = input.value.trim();
+      const list = getQuestions();
+      const item = list.find(q => q.id === id);
+      if (!item) return;
+      item.answer = answerText;
+      saveQuestions(list);
+      renderQuestions();
+      alert("Cevap sorunun altına eklendi.");
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("qaList");
+      const list = getQuestions();
+
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">Henüz soru eklenmemiş. İlk soruyu yukarıdaki kutudan yazabilirsin.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(q => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">${q.exam}</span>
+            <span class="text-xs font-medium text-slate-400">${q.name}</span>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">Öğrenci Sorusu</p>
+            <p class="text-base font-bold text-slate-900">${q.question}</p>
+          </div>
+
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3">
+            <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Cevap</p>
+            ${q.answer ? `<p class="text-sm text-slate-800 whitespace-pre-line">${q.answer}</p>` : `<p class="text-xs text-slate-500 italic">Henüz cevap yazılmadı. Cevabı hemen aşağıya yazıp kaydedebilirsin.</p>`}
+            <div class="pt-2 border-t border-emerald-200/70 space-y-2">
+              <textarea id="answer-input-${q.id}" rows="2" placeholder="Bu sorunun cevabını buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${q.answer || ""}</textarea>
+              <div class="flex justify-end">
+                <button onclick="saveAnswerForQuestion('${q.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                  Cevabı Kaydet
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function toggleNewPostBox() {
+      const box = document.getElementById("newPostBox");
+      box.classList.toggle("hidden");
+    }
+
+    function addNewPost() {
+      const title = document.getElementById("postTitleInput").value.trim();
+      const tag = document.getElementById("postTagInput").value;
+      const summary = document.getElementById("postSummaryInput").value.trim();
+      const rawBody = document.getElementById("postBodyInput").value.trim();
+
+      if (!title || !rawBody) {
+        alert("Lütfen en azından yazı başlığını ve metnini yaz.");
+        return;
+      }
+
+      const paragraphs = rawBody
+        .split(/\n+/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => `<p>${line}</p>`);
+
+      const newPost = {
+        id: "post-" + Date.now(),
+        tag,
+        targetCategory: "Tümü",
+        title,
+        summary: summary || paragraphs[0]?.replace(/<[^>]+>/g, "").slice(0, 120) + "...",
+        body: paragraphs
+      };
+
+      try {
+        const existing = JSON.parse(localStorage.getItem("sinavVitriniCustomPosts") || "[]");
+        existing.unshift(newPost);
+        localStorage.setItem("sinavVitriniCustomPosts", JSON.stringify(existing));
+      } catch {}
+
+      document.getElementById("postTitleInput").value = "";
+      document.getElementById("postSummaryInput").value = "";
+      document.getElementById("postBodyInput").value = "";
+      document.getElementById("newPostBox").classList.add("hidden");
+      renderBlog();
+      alert("Yazın eklendi!");
+    }
+
     let activeCategory = "Tümü";
     let activeArticleCategory = "Tümü";
 
     function switchTab(tab) {
       const productsSec = document.getElementById("productsSection");
       const blogSec = document.getElementById("blogSection");
+      const qaSec = document.getElementById("qaSection");
       const btnProd = document.getElementById("tabBtnProducts");
       const btnBlog = document.getElementById("tabBtnBlog");
+      const btnQa = document.getElementById("tabBtnQa");
+
+      productsSec.classList.add("hidden");
+      blogSec.classList.add("hidden");
+      qaSec.classList.add("hidden");
+
+      btnProd.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+      btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+      btnQa.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
 
       if (tab === "blog") {
-        productsSec.classList.add("hidden");
         blogSec.classList.remove("hidden");
         btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
-        btnProd.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
         renderBlog();
+      } else if (tab === "qa") {
+        qaSec.classList.remove("hidden");
+        btnQa.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
+        renderQuestions();
       } else {
-        blogSec.classList.add("hidden");
         productsSec.classList.remove("hidden");
         btnProd.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
-        btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
         renderProducts();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -256,7 +484,8 @@
 
     function renderBlog() {
       const grid = document.getElementById("blogGrid");
-      grid.innerHTML = blogPosts.map(post => `
+      const posts = getBlogPosts();
+      grid.innerHTML = posts.map(post => `
         <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3">${post.tag}</span>
@@ -273,7 +502,7 @@
     }
 
     function openArticleModal(id) {
-      const post = blogPosts.find(p => p.id === id);
+      const post = getBlogPosts().find(p => p.id === id);
       if (!post) return;
       activeArticleCategory = post.targetCategory || "Tümü";
       document.getElementById("articleTag").textContent = post.tag;
