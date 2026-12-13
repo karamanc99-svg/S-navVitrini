@@ -25,9 +25,6 @@
         <button onclick="switchTab('qa')" id="tabBtnQa" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition">
           Soru - Cevap
         </button>
-        <button onclick="openLinkModal()" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-100 transition">
-          Link Ayarları
-        </button>
       </div>
     </div>
   </header>
@@ -62,39 +59,12 @@
     <!-- 2. BÖLÜM: REHBER / BLOG -->
     <div id="blogSection" class="hidden">
       <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
-              Çalışma Düzeni ve Sınav Rehberi
-            </h1>
-            <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
-              Sınav hazırlığında süre yönetimi, deneme analizi ve düzenli tekrar için pratik notlar.
-            </p>
-          </div>
-          <button onclick="toggleNewPostBox()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-            + Yeni Yazı Yaz
-          </button>
-        </div>
-
-        <!-- Yeni Yazı Ekleme Kutusu -->
-        <div id="newPostBox" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-3">
-          <h2 class="text-base font-bold text-slate-900">Yeni Yazı Oluştur</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input type="text" id="postTitleInput" placeholder="Yazı başlığı (ör. KPSS Son 1 Ay Planı)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-            <select id="postTagInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
-              <option value="Çalışma Düzeni">Çalışma Düzeni</option>
-              <option value="Sınav Stratejisi">Sınav Stratejisi</option>
-              <option value="KPSS Rehberi">KPSS Rehberi</option>
-              <option value="TYT Rehberi">TYT Rehberi</option>
-            </select>
-          </div>
-          <textarea id="postSummaryInput" rows="2" placeholder="Kısa özet (kartta görünecek 1-2 cümle)..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
-          <textarea id="postBodyInput" rows="5" placeholder="Yazının tamamını buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
-          <div class="flex flex-wrap items-center justify-end gap-2">
-            <button onclick="toggleNewPostBox()" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl">Vazgeç</button>
-            <button onclick="addNewPost()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold rounded-xl">Yazıyı Yayınla</button>
-          </div>
-        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+          Çalışma Düzeni ve Sınav Rehberi
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
+          Sınav hazırlığında süre yönetimi, deneme analizi ve düzenli tekrar için pratik notlar.
+        </p>
       </section>
 
       <!-- Blog Kartları -->
@@ -108,7 +78,7 @@
           Öğrenci Soru - Cevap Alanı
         </h1>
         <p class="text-slate-600 text-sm sm:text-base max-w-2xl mb-6">
-          Sınav hazırlığı, çalışma düzeni veya deneme setleri hakkında soruyu kutuya yaz; yanıt hemen sorunun altında yayınlansın.
+          Sınav hazırlığı, çalışma düzeni veya deneme setleri hakkında sorunu buraya bırakabilirsin.
         </p>
 
         <!-- Öğrenci Soru Formu -->
@@ -132,7 +102,7 @@
         </div>
       </section>
 
-      <!-- Sorular ve Hemen Altında Cevap Kutuları -->
+      <!-- Sorular ve Cevaplar -->
       <section id="qaList" class="space-y-4"></section>
     </div>
 
@@ -181,23 +151,8 @@
     </div>
   </div>
 
-  <!-- Shopier Link Ayarları Penceresi -->
-  <div id="linkModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl max-h-[85vh] overflow-y-auto">
-      <div class="flex justify-between items-center mb-2">
-        <h3 class="text-lg font-bold text-slate-900">Shopier Link Ayarları</h3>
-        <button onclick="closeLinkModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
-      </div>
-      <p class="text-xs text-slate-500 mb-4">Her paket için Shopier ürün linkini yapıştırıp kaydet. Boş bırakılan butonlar uyarı gösterir.</p>
-      <div id="linkInputs" class="space-y-3"></div>
-      <div class="mt-6 flex justify-end gap-2">
-        <button onclick="closeLinkModal()" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl">İptal</button>
-        <button onclick="saveLinks()" class="px-4 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-xl">Kaydet</button>
-      </div>
-    </div>
-  </div>
-
   <script>
+    // Kendi Shopier ürün linklerini aşağıdaki "defaultLink" alanlarına yazabilirsin.
     const products = [
       {
         id: "kpss-lisans-5",
@@ -273,7 +228,7 @@
       }
     ];
 
-    const defaultBlogPosts = [
+    const blogPosts = [
       {
         id: "deneme-analizi",
         tag: "Çalışma Düzeni",
@@ -313,13 +268,9 @@
       }
     ];
 
-    function getBlogPosts() {
-      try {
-        const extra = JSON.parse(localStorage.getItem("sinavVitriniCustomPosts") || "[]");
-        return [...extra, ...defaultBlogPosts];
-      } catch {
-        return defaultBlogPosts;
-      }
+    // Adresin sonuna #admin eklersen kendi cihazında cevap kutusunu görebilirsin.
+    function isAdminMode() {
+      return window.location.hash === "#admin";
     }
 
     function getQuestions() {
@@ -360,9 +311,11 @@
 
       document.getElementById("studentQuestionInput").value = "";
       renderQuestions();
+      alert("Sorun kaydedildi.");
     }
 
     function saveAnswerForQuestion(id) {
+      if (!isAdminMode()) return;
       const input = document.getElementById("answer-input-" + id);
       if (!input) return;
       const answerText = input.value.trim();
@@ -372,12 +325,12 @@
       item.answer = answerText;
       saveQuestions(list);
       renderQuestions();
-      alert("Cevap sorunun altına eklendi.");
     }
 
     function renderQuestions() {
       const container = document.getElementById("qaList");
       const list = getQuestions();
+      const admin = isAdminMode();
 
       if (!list.length) {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">Henüz soru eklenmemiş. İlk soruyu yukarıdaki kutudan yazabilirsin.</div>`;
@@ -397,63 +350,28 @@
 
           <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3">
             <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Cevap</p>
-            ${q.answer ? `<p class="text-sm text-slate-800 whitespace-pre-line">${q.answer}</p>` : `<p class="text-xs text-slate-500 italic">Henüz cevap yazılmadı. Cevabı hemen aşağıya yazıp kaydedebilirsin.</p>`}
-            <div class="pt-2 border-t border-emerald-200/70 space-y-2">
-              <textarea id="answer-input-${q.id}" rows="2" placeholder="Bu sorunun cevabını buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${q.answer || ""}</textarea>
-              <div class="flex justify-end">
-                <button onclick="saveAnswerForQuestion('${q.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                  Cevabı Kaydet
-                </button>
-              </div>
-            </div>
+            ${
+              q.answer
+                ? `<p class="text-sm text-slate-800 whitespace-pre-line">${q.answer}</p>`
+                : `<p class="text-xs text-slate-500 italic">Bu soru henüz yanıtlanmadı.</p>`
+            }
+            ${
+              admin
+                ? `
+                  <div class="pt-2 border-t border-emerald-200/70 space-y-2">
+                    <textarea id="answer-input-${q.id}" rows="2" placeholder="Bu sorunun cevabını buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${q.answer || ""}</textarea>
+                    <div class="flex justify-end">
+                      <button onclick="saveAnswerForQuestion('${q.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                        Cevabı Kaydet
+                      </button>
+                    </div>
+                  </div>
+                `
+                : ""
+            }
           </div>
         </article>
       `).join("");
-    }
-
-    function toggleNewPostBox() {
-      const box = document.getElementById("newPostBox");
-      box.classList.toggle("hidden");
-    }
-
-    function addNewPost() {
-      const title = document.getElementById("postTitleInput").value.trim();
-      const tag = document.getElementById("postTagInput").value;
-      const summary = document.getElementById("postSummaryInput").value.trim();
-      const rawBody = document.getElementById("postBodyInput").value.trim();
-
-      if (!title || !rawBody) {
-        alert("Lütfen en azından yazı başlığını ve metnini yaz.");
-        return;
-      }
-
-      const paragraphs = rawBody
-        .split(/\n+/)
-        .map(line => line.trim())
-        .filter(Boolean)
-        .map(line => `<p>${line}</p>`);
-
-      const newPost = {
-        id: "post-" + Date.now(),
-        tag,
-        targetCategory: "Tümü",
-        title,
-        summary: summary || paragraphs[0]?.replace(/<[^>]+>/g, "").slice(0, 120) + "...",
-        body: paragraphs
-      };
-
-      try {
-        const existing = JSON.parse(localStorage.getItem("sinavVitriniCustomPosts") || "[]");
-        existing.unshift(newPost);
-        localStorage.setItem("sinavVitriniCustomPosts", JSON.stringify(existing));
-      } catch {}
-
-      document.getElementById("postTitleInput").value = "";
-      document.getElementById("postSummaryInput").value = "";
-      document.getElementById("postBodyInput").value = "";
-      document.getElementById("newPostBox").classList.add("hidden");
-      renderBlog();
-      alert("Yazın eklendi!");
     }
 
     let activeCategory = "Tümü";
@@ -493,8 +411,7 @@
 
     function renderBlog() {
       const grid = document.getElementById("blogGrid");
-      const posts = getBlogPosts();
-      grid.innerHTML = posts.map(post => `
+      grid.innerHTML = blogPosts.map(post => `
         <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3">${post.tag}</span>
@@ -511,7 +428,7 @@
     }
 
     function openArticleModal(id) {
-      const post = getBlogPosts().find(p => p.id === id);
+      const post = blogPosts.find(p => p.id === id);
       if (!post) return;
       activeArticleCategory = post.targetCategory || "Tümü";
       document.getElementById("articleTag").textContent = post.tag;
@@ -532,17 +449,8 @@
       filterProducts(activeArticleCategory);
     }
 
-    function getSavedLinks() {
-      try {
-        return JSON.parse(localStorage.getItem("sinavVitriniLinks") || "{}");
-      } catch {
-        return {};
-      }
-    }
-
     function renderProducts() {
       const grid = document.getElementById("productGrid");
-      const savedLinks = getSavedLinks();
       const filtered = activeCategory === "Tümü"
         ? products
         : products.filter(p => p.category === activeCategory);
@@ -600,42 +508,12 @@
 
     function buyProduct(id) {
       const product = products.find(p => p.id === id);
-      const savedLinks = getSavedLinks();
-      const link = (savedLinks[id] || product?.defaultLink || "").trim();
+      const link = (product?.defaultLink || "").trim();
       if (!link) {
-        alert("Bu paket için henüz Shopier bağlantısı eklenmemiş. Sol üstteki 'Link Ayarları' bölümünden ekleyebilirsiniz.");
+        alert("Bu paket için henüz Shopier bağlantısı eklenmemiş.");
         return;
       }
-      window.open(link, "_blank");
-    }
-
-    function openLinkModal() {
-      const savedLinks = getSavedLinks();
-      const container = document.getElementById("linkInputs");
-      container.innerHTML = products.map(p => `
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">${p.title} (${p.price})</label>
-          <input type="url" id="input-${p.id}" value="${savedLinks[p.id] || p.defaultLink || ""}" placeholder="https://www.shopier.com/..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-600" />
-        </div>
-      `).join("");
-      document.getElementById("linkModal").classList.remove("hidden");
-      document.getElementById("linkModal").classList.add("flex");
-    }
-
-    function closeLinkModal() {
-      document.getElementById("linkModal").classList.add("hidden");
-      document.getElementById("linkModal").classList.remove("flex");
-    }
-
-    function saveLinks() {
-      const data = {};
-      products.forEach(p => {
-        const val = document.getElementById("input-" + p.id).value.trim();
-        if (val) data[p.id] = val;
-      });
-      localStorage.setItem("sinavVitriniLinks", JSON.stringify(data));
-      closeLinkModal();
-      alert("Shopier bağlantıları kaydedildi.");
+      window.open(link, "_blank", "noopener,noreferrer");
     }
 
     renderProducts();
