@@ -3,279 +3,261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SınavVitrini — Dijital Deneme Setleri</title>
+  <title>SınavVitrini – Dijital Deneme Setleri</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
   <!-- Üst Menü -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <span id="brandName" class="text-xl font-bold tracking-tight text-indigo-700">SınavVitrini</span>
+        <span class="text-2xl font-extrabold text-indigo-700 tracking-tight">SınavVitrini</span>
         <p class="text-xs text-slate-500">ÖSYM formatında çözümlü dijital PDF deneme setleri</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="toggleSettingsBtn" type="button" class="px-3.5 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition">
-          Link Ayarları
-        </button>
-      </div>
+      <button onclick="openLinkModal()" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-100 transition">
+        Link Ayarları
+      </button>
     </div>
   </header>
 
-  <!-- Link Ayarları Paneli (Gizli/Açılır) -->
-  <section id="settingsPanel" class="hidden bg-indigo-50 border-b border-indigo-200">
-    <div class="max-w-6xl mx-auto px-4 py-5">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h2 class="text-base font-semibold text-indigo-950">Shopier Ödeme Linkleri</h2>
-          <p class="text-xs text-indigo-800">Her paket için Shopier ürün linkini yapıştırıp kaydet. Tarayıcı hafızasında saklanır.</p>
-        </div>
-        <button id="closeSettingsBtn" type="button" class="text-sm text-indigo-700 hover:underline">Kapat</button>
-      </div>
-      <div id="linkInputsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4"></div>
-      <div class="flex items-center gap-3">
-        <button id="saveLinksBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">
-          Linkleri Kaydet
-        </button>
-        <span id="saveStatus" class="text-xs font-medium text-emerald-700"></span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Hero ve Filtreler -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 mb-8 shadow-sm">
-      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+  <!-- Ana Vitrin -->
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
         Sınava Hazırlananlar İçin Dijital Deneme Vitrini
       </h1>
-      <p class="text-slate-600 text-sm sm:text-base max-w-2xl mb-5">
-        KPSS Lisans, TYT ve AYT için hazırlanmış çözümlü PDF denemeleri incele, örnek soruyu gör ve güvenli Shopier bağlantısı üzerinden hemen al.
+      <p class="text-slate-600 text-sm sm:text-base max-w-2xl mb-6">
+        KPSS Lisans, KPSS Ön Lisans, KPSS Ortaöğretim ve TYT için hazırlanmış çözümlü PDF denemeleri incele, örnek soruyu gör ve güvenli Shopier bağlantısı üzerinden hemen al.
       </p>
-      <div id="categoryFilters" class="flex flex-wrap gap-2"></div>
-    </div>
+
+      <!-- Kategori Filtreleri -->
+      <div id="categoryFilters" class="flex flex-wrap gap-2">
+        <button onclick="filterProducts('Tümü')" data-cat="Tümü" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-indigo-700 text-white">Tümü</button>
+        <button onclick="filterProducts('KPSS Lisans')" data-cat="KPSS Lisans" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Lisans</button>
+        <button onclick="filterProducts('KPSS Ön Lisans')" data-cat="KPSS Ön Lisans" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Ön Lisans</button>
+        <button onclick="filterProducts('KPSS Ortaöğretim')" data-cat="KPSS Ortaöğretim" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Ortaöğretim</button>
+        <button onclick="filterProducts('TYT')" data-cat="TYT" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">TYT</button>
+      </div>
+    </section>
 
     <!-- Ürün Kartları -->
-    <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <section id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
   </main>
 
-  <!-- Örnek Soru & Çözüm Penceresi -->
-  <div id="previewModal" class="hidden fixed inset-0 z-30 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-      <div class="flex items-start justify-between gap-4 mb-4">
-        <div>
-          <span id="modalBadge" class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 mb-1"></span>
-          <h3 id="modalTitle" class="text-lg font-bold text-slate-900"></h3>
-        </div>
-        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+  <!-- Alt Bilgi -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
+      SınavVitrini • Tüm denemeler dijital PDF formatındadır ve satın alma sonrası anında indirilebilir.
+    </div>
+  </footer>
+
+  <!-- Örnek Soru Penceresi -->
+  <div id="sampleModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="sampleTitle" class="text-lg font-bold text-slate-900">Örnek Soru</h3>
+        <button onclick="closeSampleModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
-      <div class="space-y-4 text-sm">
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <p class="font-semibold text-slate-800 mb-1">Örnek Soru</p>
-          <p id="modalQuestion" class="text-slate-700 leading-relaxed"></p>
-        </div>
-        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
-          <p class="font-semibold text-emerald-900 mb-1">Açıklamalı Çözüm</p>
-          <p id="modalSolution" class="text-emerald-950 leading-relaxed"></p>
-        </div>
-      </div>
-      <div class="mt-6 flex items-center justify-between gap-3">
-        <span id="modalPrice" class="text-lg font-bold text-slate-900"></span>
-        <a id="modalBuyLink" href="#satis" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">
-          Shopier ile Al
-        </a>
+      <div id="sampleContent" class="text-sm text-slate-700 space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeSampleModal()" class="px-4 py-2 bg-indigo-700 text-white text-sm font-semibold rounded-xl">Kapat</button>
       </div>
     </div>
   </div>
 
-  <!-- Alt Bilgi -->
-  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-    <div class="max-w-6xl mx-auto px-4">
-      SınavVitrini — Dijital PDF Deneme Setleri • Ödeme işlemleri Shopier altyapısı üzerinden gerçekleşir.
+  <!-- Shopier Link Ayarları Penceresi -->
+  <div id="linkModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="text-lg font-bold text-slate-900">Shopier Link Ayarları</h3>
+        <button onclick="closeLinkModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Her paket için Shopier ürün linkini yapıştırıp kaydet. Boş bırakılan butonlar uyarı gösterir.</p>
+      <div id="linkInputs" class="space-y-3"></div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeLinkModal()" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl">İptal</button>
+        <button onclick="saveLinks()" class="px-4 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-xl">Kaydet</button>
+      </div>
     </div>
-  </footer>
+  </div>
 
   <script>
-    const STORAGE_KEY = "sinavvitrini_shopier_links_v1";
-
     const products = [
       {
-        id: "kpss-5li",
+        id: "kpss-lisans-5",
         category: "KPSS Lisans",
         title: "KPSS Lisans 5'li Genel Deneme Seti",
         subtitle: "60 Genel Yetenek + 60 Genel Kültür • Çözümlü PDF",
         price: "₺149",
-        defaultUrl: "#link-kpss-5li",
-        question: "Genel Yetenek bölümünde 60. soru tamamlandıktan sonra Genel Kültür bölümünün soru numaralandırması nasıl başlar?",
-        solution: "ÖSYM sınav kitapçığı düzenine uygun olarak Genel Kültür bölümü 1. sorudan yeniden numaralandırılır; böylece her bölüm kendi içinde 1–60 aralığında takip edilir."
+        defaultLink: "",
+        sample: "<strong>Örnek Türkçe Sorusu:</strong> Aşağıdaki cümlelerin hangisinde 'de' bağlacının yazımıyla ilgili bir yanlışlık yapılmıştır?<br><br>A) Sen de bizimle gelmelisin.<br>B) Evde kimse kalmamıştı.<br>C) Kitabı masada unutmuşum.<br>D) Yarın ki toplantıya oda katılacak.<br><br><strong>Çözüm:</strong> 'o da' ayrı yazılmalıdır. Doğru cevap D şıkkıdır."
       },
       {
-        id: "tyt-5li",
-        category: "TYT",
-        title: "TYT 5'li Deneme Paketi",
-        subtitle: "Süre ve strateji odaklı • Detaylı çözüm anahtarlı PDF",
+        id: "kpss-lisans-10",
+        category: "KPSS Lisans",
+        title: "KPSS Lisans 10'lu Genel Deneme Seti",
+        subtitle: "60 Genel Yetenek + 60 Genel Kültür • Tam Çözümlü PDF",
+        price: "₺199",
+        defaultLink: "",
+        sample: "<strong>Örnek Tarih Sorusu:</strong> Amasya Genelgesi'nde yer alan 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddesi aşağıdakilerden hangisinin göstergesidir?<br><br>A) Saltanatın güçlendirildiğinin<br>B) Ulusal egemenliğe dayalı yeni bir düzenin amaçlandığının<br>C) Manda yönetiminin kabul edildiğinin<br>D) Osmanlı Mebusan Meclisi'nin açıldığının<br><br><strong>Çözüm:</strong> Milletin azim ve kararı vurgusu ulusal egemenlik ilkesini gösterir. Cevap B."
+      },
+      {
+        id: "kpss-onlisans-5",
+        category: "KPSS Ön Lisans",
+        title: "KPSS Ön Lisans 5'li Genel Deneme Seti",
+        subtitle: "60 Genel Yetenek + 60 Genel Kültür • Çözümlü PDF",
         price: "₺129",
-        defaultUrl: "#link-tyt-5li",
-        question: "Paragraf sorularında ana düşünceyi belirlerken seçenek elemede en sık yapılan hata nedir?",
-        solution: "Metinde geçen doğru bir bilgiyi, metnin tamamının vermek istediği asıl mesajla aynı sanmaktır. Doğru seçenek tüm paragrafı kapsayan genel yargıyı vermelidir."
+        defaultLink: "",
+        sample: "<strong>Örnek Coğrafya Sorusu:</strong> Türkiye'de dağların kıyıya paralel uzandığı bölgelerde aşağıdakilerden hangisi görülmez?<br><br>A) Kıta sahanlığının dar olması<br>B) Kıyı ile iç kesim arası ulaşımın zor olması<br>C) Girintili çıkıntılı kıyı tipinin yaygın olması<br>D) Falez oluşumunun fazla olması<br><br><strong>Çözüm:</strong> Girintili çıkıntılı kıyılar dağların kıyıya dik uzandığı Ege kıyılarında görülür. Cevap C."
       },
       {
-        id: "ayt-paket",
-        category: "AYT",
-        title: "AYT Alan Deneme Seti",
-        subtitle: "Özgün kurgulu sorular • Adım adım çözümlü PDF",
-        price: "₺139",
-        defaultUrl: "#link-ayt-paket",
-        question: "Deneme analizinde yanlış yapılan soruyu tekrar çözmeden önce ilk kontrol edilmesi gereken adım nedir?",
-        solution: "Hatayı bilgi eksikliğinden mi, işlem/okuma dikkatsizliğinden mi yoksa süre baskısından mı yaptığını not almak; ardından çözüm mantığını kendi cümlelerinle özetlemektir."
+        id: "kpss-onlisans-10",
+        category: "KPSS Ön Lisans",
+        title: "KPSS Ön Lisans 10'lu Genel Deneme Seti",
+        subtitle: "60 Genel Yetenek + 60 Genel Kültür • Tam Çözümlü PDF",
+        price: "₺199",
+        defaultLink: "",
+        sample: "<strong>Örnek Matematik Sorusu:</strong> Ardışık 3 tek tam sayının toplamı 57 ise en büyük sayı kaçtır?<br><br>A) 17  B) 19  C) 21  D) 23<br><br><strong>Çözüm:</strong> Ortanca sayı 57 / 3 = 19'dur. En büyük sayı 19 + 2 = 21'dir. Cevap C."
       },
       {
-        id: "mega-set",
-        category: "Avantaj Paketleri",
-        title: "SınavVitrini Mega Deneme Paketi",
-        subtitle: "Seçili setlerde avantajlı dijital PDF paketi",
-        price: "₺249",
-        defaultUrl: "#link-mega-set",
-        question: "Dijital PDF denemeleri tablet veya telefonda çözerken verimi artırmak için ne yapılmalı?",
-        solution: "Sınav süresini kronometreyle başlatıp çözümleri sonradan tek tek inceleyerek eksik kazanım listesi çıkarmak, net artışını doğrudan hızlandırır."
+        id: "kpss-ortaogretim-5",
+        category: "KPSS Ortaöğretim",
+        title: "KPSS Ortaöğretim 5'li Genel Deneme Seti",
+        subtitle: "60 Genel Yetenek + 60 Genel Kültür • Çözümlü PDF",
+        price: "₺129",
+        defaultLink: "",
+        sample: "<strong>Örnek Vatandaşlık Sorusu:</strong> 1982 Anayasası'na göre yasama yetkisi aşağıdakilerden hangisine aittir?<br><br>A) Cumhurbaşkanı<br>B) Türkiye Büyük Millet Meclisi<br>C) Anayasa Mahkemesi<br>D) Yargıtay<br><br><strong>Çözüm:</strong> Anayasa'nın 7. maddesine göre yasama yetkisi Türk Milleti adına TBMM'nindir. Cevap B."
+      },
+      {
+        id: "kpss-ortaogretim-10",
+        category: "KPSS Ortaöğretim",
+        title: "KPSS Ortaöğretim 10'lu Genel Deneme Seti",
+        subtitle: "60 Genel Yetenek + 60 Genel Kültür • Tam Çözümlü PDF",
+        price: "₺199",
+        defaultLink: "",
+        sample: "<strong>Örnek Tarih Sorusu:</strong> İlk Türk devletlerinde devlet işlerinin görüşülüp karara bağlandığı meclise ne ad verilir?<br><br>A) Kurultay  B) Divan  C) Enderun  D) Lonca<br><br><strong>Çözüm:</strong> İlk Türk devletlerinde siyasi ve ekonomik kararların alındığı meclis Kurultay'dır. Cevap A."
+      },
+      {
+        id: "tyt-10",
+        category: "TYT",
+        title: "TYT 10'lu Genel Deneme Seti",
+        subtitle: "120 Soru • Yeni Nesil ÖSYM Tarzı • Çözümlü PDF",
+        price: "₺199",
+        defaultLink: "",
+        sample: "<strong>Örnek TYT Paragraf Sorusu:</strong> Sanatçı, eserini oluştururken yalnızca kendi iç dünyasını değil, yaşadığı toplumun sessiz çığlıklarını da tuvale yansıtır.<br>Bu cümleden kesin olarak çıkarılabilecek yargı hangisidir?<br><br>A) Sanat eserleri yalnızca toplumsal sorunları anlatır.<br>B) Sanatçı hem bireysel hem toplumsal unsurları eserine taşır.<br><br><strong>Çözüm:</strong> 'Yalnızca kendi iç dünyasını değil, toplumun çığlıklarını da' ifadesi her iki unsurun birlikte yer aldığını gösterir. Cevap B."
       }
     ];
 
-    const categories = ["Tümü", "KPSS Lisans", "TYT", "AYT", "Avantaj Paketleri"];
     let activeCategory = "Tümü";
 
-    function loadSavedLinks() {
+    function getSavedLinks() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        return JSON.parse(localStorage.getItem("sinavVitriniLinks") || "{}");
       } catch {
         return {};
       }
     }
 
-    function getProductUrl(product) {
-      const saved = loadSavedLinks();
-      const val = (saved[product.id] || "").trim();
-      return val || product.defaultUrl;
-    }
-
-    function renderFilters() {
-      const container = document.getElementById("categoryFilters");
-      container.innerHTML = "";
-      categories.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const isActive = activeCategory === cat;
-        btn.className = isActive
-          ? "px-3.5 py-1.5 rounded-full text-sm font-semibold bg-indigo-600 text-white"
-          : "px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
-        btn.textContent = cat;
-        btn.addEventListener("click", () => {
-          activeCategory = cat;
-          renderFilters();
-          renderProducts();
-        });
-        container.appendChild(btn);
-      });
-    }
-
     function renderProducts() {
-      const grid = document.getElementById("productsGrid");
-      grid.innerHTML = "";
+      const grid = document.getElementById("productGrid");
+      const savedLinks = getSavedLinks();
       const filtered = activeCategory === "Tümü"
         ? products
-        : products.filter((p) => p.category === activeCategory);
+        : products.filter(p => p.category === activeCategory);
 
-      filtered.forEach((product) => {
-        const card = document.createElement("article");
-        card.className = "bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:border-indigo-300 transition";
-        const buyUrl = getProductUrl(product);
-
-        card.innerHTML = `
+      grid.innerHTML = filtered.map(p => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 mb-3">${product.category}</span>
-            <h2 class="text-lg font-bold text-slate-900 mb-1">${product.title}</h2>
-            <p class="text-sm text-slate-500 mb-4">${product.subtitle}</p>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 mb-3">${p.category}</span>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">${p.title}</h2>
+            <p class="text-sm text-slate-500 mb-6">${p.subtitle}</p>
           </div>
           <div>
-            <div class="flex items-baseline justify-between border-t border-slate-100 pt-4 mb-4">
-              <span class="text-xs text-slate-500">Dijital PDF</span>
-              <span class="text-xl font-bold text-slate-900">${product.price}</span>
+            <div class="flex items-center justify-between border-t border-slate-100 pt-4 mb-4">
+              <span class="text-xs font-medium text-slate-400">Dijital PDF</span>
+              <span class="text-2xl font-extrabold text-slate-900">${p.price}</span>
             </div>
-            <div class="flex gap-2">
-              <button type="button" data-preview="${product.id}" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition">
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="openSampleModal('${p.id}')" class="py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition">
                 Örnek İncele
               </button>
-              <a href="${buyUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">
+              <button onclick="buyProduct('${p.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
                 Shopier ile Al
-              </a>
+              </button>
             </div>
           </div>
-        `;
-
-        card.querySelector("[data-preview]").addEventListener("click", () => openModal(product));
-        grid.appendChild(card);
-      });
+        </article>
+      `).join("");
     }
 
-    function openModal(product) {
-      document.getElementById("modalBadge").textContent = product.category;
-      document.getElementById("modalTitle").textContent = product.title;
-      document.getElementById("modalQuestion").textContent = product.question;
-      document.getElementById("modalSolution").textContent = product.solution;
-      document.getElementById("modalPrice").textContent = product.price;
-      document.getElementById("modalBuyLink").href = getProductUrl(product);
-      document.getElementById("previewModal").classList.remove("hidden");
-    }
-
-    function renderSettingsInputs() {
-      const container = document.getElementById("linkInputsGrid");
-      const saved = loadSavedLinks();
-      container.innerHTML = "";
-      products.forEach((product) => {
-        const wrapper = document.createElement("div");
-        wrapper.innerHTML = `
-          <label class="block text-xs font-semibold text-slate-700 mb-1">${product.title}</label>
-          <input type="url" data-link-id="${product.id}" value="${saved[product.id] || ""}" placeholder="https://www.shopier.com/..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        `;
-        container.appendChild(wrapper);
+    function filterProducts(cat) {
+      activeCategory = cat;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = "filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-indigo-700 text-white";
+        } else {
+          btn.className = "filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
       });
-    }
-
-    document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
-      renderSettingsInputs();
-      document.getElementById("settingsPanel").classList.toggle("hidden");
-    });
-
-    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
-      document.getElementById("settingsPanel").classList.add("hidden");
-    });
-
-    document.getElementById("saveLinksBtn").addEventListener("click", () => {
-      const inputs = document.querySelectorAll("[data-link-id]");
-      const updated = {};
-      inputs.forEach((inp) => {
-        updated[inp.getAttribute("data-link-id")] = inp.value.trim();
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       renderProducts();
-      const status = document.getElementById("saveStatus");
-      status.textContent = "Kaydedildi.";
-      setTimeout(() => { status.textContent = ""; }, 2500);
-    });
+    }
 
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      document.getElementById("previewModal").classList.add("hidden");
-    });
+    function openSampleModal(id) {
+      const product = products.find(p => p.id === id);
+      if (!product) return;
+      document.getElementById("sampleTitle").textContent = product.title + " – Örnek Soru";
+      document.getElementById("sampleContent").innerHTML = product.sample;
+      document.getElementById("sampleModal").classList.remove("hidden");
+      document.getElementById("sampleModal").classList.add("flex");
+    }
 
-    document.getElementById("previewModal").addEventListener("click", (e) => {
-      if (e.target.id === "previewModal") {
-        e.currentTarget.classList.add("hidden");
+    function closeSampleModal() {
+      document.getElementById("sampleModal").classList.add("hidden");
+      document.getElementById("sampleModal").classList.remove("flex");
+    }
+
+    function buyProduct(id) {
+      const product = products.find(p => p.id === id);
+      const savedLinks = getSavedLinks();
+      const link = (savedLinks[id] || product?.defaultLink || "").trim();
+      if (!link) {
+        alert("Bu paket için henüz Shopier bağlantısı eklenmemiş. Sol üstteki 'Link Ayarları' bölümünden ekleyebilirsiniz.");
+        return;
       }
-    });
+      window.open(link, "_blank");
+    }
 
-    renderFilters();
+    function openLinkModal() {
+      const savedLinks = getSavedLinks();
+      const container = document.getElementById("linkInputs");
+      container.innerHTML = products.map(p => `
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">${p.title} (${p.price})</label>
+          <input type="url" id="input-${p.id}" value="${savedLinks[p.id] || p.defaultLink || ""}" placeholder="https://www.shopier.com/..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-600" />
+        </div>
+      `).join("");
+      document.getElementById("linkModal").classList.remove("hidden");
+      document.getElementById("linkModal").classList.add("flex");
+    }
+
+    function closeLinkModal() {
+      document.getElementById("linkModal").classList.add("hidden");
+      document.getElementById("linkModal").classList.remove("flex");
+    }
+
+    function saveLinks() {
+      const data = {};
+      products.forEach(p => {
+        const val = document.getElementById("input-" + p.id).value.trim();
+        if (val) data[p.id] = val;
+      });
+      localStorage.setItem("sinavVitriniLinks", JSON.stringify(data));
+      closeLinkModal();
+      alert("Shopier bağlantıları kaydedildi.");
+    }
+
     renderProducts();
   </script>
 </body>
 </html>
-
