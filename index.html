@@ -13,7 +13,7 @@
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <span class="text-2xl font-extrabold text-indigo-700 tracking-tight">SınavVitrini</span>
-        <p class="text-xs text-slate-500">ÖSYM formatında çözümlü dijital PDF deneme setleri, canlı sınav odası ve rehber</p>
+        <p class="text-xs text-slate-500">ÖSYM formatında 5 şıklı çözümlü dijital PDF deneme setleri, canlı sınav odası ve rehber</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="switchTab('products')" id="tabBtnProducts" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition">
@@ -45,7 +45,6 @@
           KPSS Lisans, KPSS Ön Lisans, KPSS Ortaöğretim ve TYT için hazırlanmış çözümlü PDF denemeleri incele, örnek soruyu gör ve güvenli Shopier bağlantısı üzerinden hemen al.
         </p>
 
-        <!-- Kategori Filtreleri -->
         <div id="categoryFilters" class="flex flex-wrap gap-2">
           <button onclick="filterProducts('Tümü')" data-cat="Tümü" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-indigo-700 text-white">Tümü</button>
           <button onclick="filterProducts('KPSS Lisans')" data-cat="KPSS Lisans" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">KPSS Lisans</button>
@@ -55,20 +54,19 @@
         </div>
       </section>
 
-      <!-- Ürün Kartları -->
       <section id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
     </div>
 
     <!-- 2. BÖLÜM: ZAMAN AYARLI BİREYSEL & GRUP SINAV ODASI -->
     <div id="roomSection" class="hidden space-y-6">
 
-      <!-- YÖNETİCİ PANELİ: YENİ DENEME / SORU EKLEME (Sadece #admin modunda görünür) -->
+      <!-- YÖNETİCİ PANELİ: HAZIR DENEME YÜKLEME (Sadece #admin modunda görünür) -->
       <section id="adminExamPanel" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900 mb-1">Yönetici Modu (#admin)</span>
-            <h2 class="text-xl font-extrabold text-slate-900">Deneme ve Soru Ekleme Paneli</h2>
-            <p class="text-xs text-slate-600">Yeni deneme başlığı oluşturup sorularını ekleyebilir, mevcut denemeleri yönetebilirsin.</p>
+            <h2 class="text-xl font-extrabold text-slate-900">Hazır Deneme Yükleme Paneli (5 Şıklı)</h2>
+            <p class="text-xs text-slate-600">Elindeki hazır denemeyi tek seferde yapıştır, sistem otomatik olarak şıklanabilir 5 şıklı denemeye çevirsin.</p>
           </div>
           <button onclick="exportBanksCode()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
             Kod Olarak Kopyala (Kalıcı Yap)
@@ -76,61 +74,66 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Yeni Deneme Oluştur -->
+          <!-- SOL: Hazır Denemeyi Toplu Yapıştır -->
           <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-900">A) Yeni Deneme / Test Oluştur</h3>
-            <div class="flex gap-2">
-              <input type="text" id="newPackTitleInput" placeholder="Örn: KPSS 2026 Tarih Denemesi" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              <button onclick="createNewExamPack()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold">
-                Ekle
-              </button>
-            </div>
-            <div id="adminPackList" class="space-y-2 pt-2 max-h-48 overflow-y-auto text-xs"></div>
+            <h3 class="text-sm font-bold text-slate-900">A) Hazır Denemeyi Toplu Yükle</h3>
+            <input type="text" id="bulkPackTitleInput" placeholder="Deneme Başlığı (Örn: KPSS 2026 Türkçe Deneme 1)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            <textarea id="bulkQuestionsInput" rows="10" placeholder="1. Soru metni...&#10;A) Şık 1&#10;B) Şık 2&#10;C) Şık 3&#10;D) Şık 4&#10;E) Şık 5&#10;Cevap: B&#10;Çözüm: Kısa açıklama..." class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl"></textarea>
+            <button onclick="importBulkExam()" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">
+              Hazır Denemeyi Otomatik Ayır ve Ekle
+            </button>
+            <p class="text-[11px] text-slate-500">
+              İpucu: Her soruyu <strong>1.</strong>, <strong>2.</strong> diye başlat, şıkları <strong>A) B) C) D) E)</strong> şeklinde yaz, altına <strong>Cevap: A</strong> ve istersen <strong>Çözüm: ...</strong> ekle.
+            </p>
           </div>
 
-          <!-- Seçili Denemeye Soru Ekle -->
-          <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-900">B) Denemeye Soru Ekle</h3>
-            <select id="adminTargetPackSelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"></select>
-            <textarea id="newQText" rows="2" placeholder="Soru metnini buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
-            <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="newOptA" placeholder="A şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-              <input type="text" id="newOptB" placeholder="B şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-              <input type="text" id="newOptC" placeholder="C şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-              <input type="text" id="newOptD" placeholder="D şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          <!-- SAĞ: Mevcut Denemeler & Tek Soru Ekleme -->
+          <div class="space-y-4">
+            <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-2">
+              <h3 class="text-sm font-bold text-slate-900">B) Yüklü Denemeler</h3>
+              <div id="adminPackList" class="space-y-2 max-h-40 overflow-y-auto text-xs"></div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-              <select id="newQCorrect" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
-                <option value="0">Doğru: A</option>
-                <option value="1">Doğru: B</option>
-                <option value="2">Doğru: C</option>
-                <option value="3">Doğru: D</option>
-              </select>
-              <input type="text" id="newQExplain" placeholder="Kısa çözüm açıklaması" class="sm:col-span-2 px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+
+            <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-3">
+              <h3 class="text-sm font-bold text-slate-900">C) Mevcut Denemeye Tek Soru Ekle (5 Şıklı)</h3>
+              <select id="adminTargetPackSelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"></select>
+              <textarea id="newQText" rows="2" placeholder="Soru metni..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <input type="text" id="newOptA" placeholder="A şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="text" id="newOptB" placeholder="B şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="text" id="newOptC" placeholder="C şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="text" id="newOptD" placeholder="D şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="text" id="newOptE" placeholder="E şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <select id="newQCorrect" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
+                  <option value="0">Doğru: A</option>
+                  <option value="1">Doğru: B</option>
+                  <option value="2">Doğru: C</option>
+                  <option value="3">Doğru: D</option>
+                  <option value="4">Doğru: E</option>
+                </select>
+              </div>
+              <input type="text" id="newQExplain" placeholder="Kısa çözüm açıklaması (isteğe bağlı)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+              <button onclick="addQuestionToPack()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                Soruyu Ekle
+              </button>
             </div>
-            <button onclick="addQuestionToPack()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
-              Soruyu Denemeye Kaydet
-            </button>
           </div>
         </div>
       </section>
 
       <!-- Lobi (Giriş / Oda Kurma) -->
       <section id="roomLobby" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 mb-2">Ücretsiz Pratik Alanı</span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
-              Zaman Ayarlı Sınav Odası
-            </h1>
-            <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
-              İster bireysel çalış, ister arkadaşlarınla aynı oda kodunu (ör. <span class="font-mono font-bold text-indigo-700">SV-4821</span>) paylaşarak toplu deneme başlat.
-            </p>
-          </div>
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 mb-2">Ücretsiz Pratik Alanı</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+            Zaman Ayarlı Sınav Odası
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
+            İster bireysel çalış, ister arkadaşlarınla aynı oda kodunu (ör. <span class="font-mono font-bold text-indigo-700">SV-4821</span>) paylaşarak toplu deneme başlat.
+          </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Mod Seçimi ve Ayarlar -->
           <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
             <h2 class="text-lg font-bold text-slate-900">1. Sınavı Ayarla</h2>
 
@@ -157,7 +160,6 @@
             </div>
           </div>
 
-          <!-- Grup Odası Oluştur / Katıl -->
           <div class="bg-emerald-50/60 p-5 rounded-2xl border border-emerald-200 space-y-4 flex flex-col justify-between">
             <div class="space-y-4">
               <h2 class="text-lg font-bold text-emerald-900">2. Arkadaş Grubu Modu</h2>
@@ -209,7 +211,6 @@
           </div>
         </div>
 
-        <!-- Sorular -->
         <div id="examQuestionsContainer" class="space-y-4"></div>
 
         <div class="flex justify-end">
@@ -262,7 +263,6 @@
           </div>
         </div>
 
-        <!-- Çözüm İncelemesi -->
         <div id="reviewContainer" class="space-y-4"></div>
       </section>
     </div>
@@ -278,7 +278,6 @@
         </p>
       </section>
 
-      <!-- Blog Kartları -->
       <section id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></section>
     </div>
 
@@ -292,7 +291,6 @@
           Sınav hazırlığı, çalışma düzeni veya deneme setleri hakkında sorunu buraya bırakabilirsin.
         </p>
 
-        <!-- Öğrenci Soru Formu -->
         <div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input type="text" id="studentNameInput" placeholder="Adın veya rumuzun (isteğe bağlı)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" />
@@ -313,13 +311,11 @@
         </div>
       </section>
 
-      <!-- Sorular ve Cevaplar -->
       <section id="qaList" class="space-y-4"></section>
     </div>
 
   </main>
 
-  <!-- Alt Bilgi -->
   <footer class="bg-white border-t border-slate-200 py-6 mt-12">
     <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
       SınavVitrini • Tüm denemeler dijital PDF formatındadır ve satın alma sonrası anında indirilebilir.
@@ -364,7 +360,7 @@
 
   <script>
     // =========================================================================
-    // Kendi Shopier ürün linklerini aşağıdaki "defaultLink" alanlarına yazabilirsin.
+    // Shopier ürün linklerini aşağıdaki "defaultLink" alanlarına yazabilirsin.
     // =========================================================================
     const products = [
       {
@@ -374,7 +370,7 @@
         subtitle: "60 Genel Yetenek + 60 Genel Kültür • Çözümlü PDF",
         price: "₺110",
         defaultLink: "",
-        sample: "<strong>Örnek Türkçe Sorusu:</strong> Aşağıdaki cümlelerin hangisinde 'de' bağlacının yazımıyla ilgili bir yanlışlık yapılmıştır?<br><br>A) Sen de bizimle gelmelisin.<br>B) Evde kimse kalmamıştı.<br>C) Kitabı masada unutmuşum.<br>D) Yarın ki toplantıya oda katılacak.<br><br><strong>Çözüm:</strong> 'o da' ayrı yazılmalıdır. Doğru cevap D şıkkıdır."
+        sample: "<strong>Örnek Türkçe Sorusu:</strong> Aşağıdaki cümlelerin hangisinde 'de' bağlacının yazımıyla ilgili bir yanlışlık yapılmıştır?<br><br>A) Sen de bizimle gelmelisin.<br>B) Evde kimse kalmamıştı.<br>C) Kitabı masada unutmuşum.<br>D) Yarınki toplantıya oda katılacak.<br>E) O da bizim gibi düşünüyor.<br><br><strong>Çözüm:</strong> 'o da' ayrı yazılmalıdır. Doğru cevap D şıkkıdır."
       },
       {
         id: "kpss-lisans-10",
@@ -383,7 +379,7 @@
         subtitle: "60 Genel Yetenek + 60 Genel Kültür • Tam Çözümlü PDF",
         price: "₺180",
         defaultLink: "",
-        sample: "<strong>Örnek Tarih Sorusu:</strong> Amasya Genelgesi'nde yer alan 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddesi aşağıdakilerden hangisinin göstergesidir?<br><br>A) Saltanatın güçlendirildiğinin<br>B) Ulusal egemenliğe dayalı yeni bir düzenin amaçlandığının<br>C) Manda yönetiminin kabul edildiğinin<br>D) Osmanlı Mebusan Meclisi'nin açıldığının<br><br><strong>Çözüm:</strong> Milletin azim ve kararı vurgusu ulusal egemenlik ilkesini gösterir. Cevap B."
+        sample: "<strong>Örnek Tarih Sorusu:</strong> Amasya Genelgesi'nde yer alan 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddesi aşağıdakilerden hangisinin göstergesidir?<br><br>A) Saltanatın güçlendirildiğinin<br>B) Ulusal egemenliğe dayalı yeni bir düzenin amaçlandığının<br>C) Manda yönetiminin kabul edildiğinin<br>D) Osmanlı Mebusan Meclisi'nin açıldığının<br>E) Temsil Heyeti'nin görevinin sona erdiğinin<br><br><strong>Çözüm:</strong> Milletin azim ve kararı vurgusu ulusal egemenlik ilkesini gösterir. Cevap B."
       },
       {
         id: "kpss-onlisans-5",
@@ -392,7 +388,7 @@
         subtitle: "60 Genel Yetenek + 60 Genel Kültür • Çözümlü PDF",
         price: "₺110",
         defaultLink: "",
-        sample: "<strong>Örnek Coğrafya Sorusu:</strong> Türkiye'de dağların kıyıya paralel uzandığı bölgelerde aşağıdakilerden hangisi görülmez?<br><br>A) Kıta sahanlığının dar olması<br>B) Kıyı ile iç kesim arası ulaşımın zor olması<br>C) Girintili çıkıntılı kıyı tipinin yaygın olması<br>D) Falez oluşumunun fazla olması<br><br><strong>Çözüm:</strong> Girintili çıkıntılı kıyılar dağların kıyıya dik uzandığı Ege kıyılarında görülür. Cevap C."
+        sample: "<strong>Örnek Coğrafya Sorusu:</strong> Türkiye'de dağların kıyıya paralel uzandığı bölgelerde aşağıdakilerden hangisi görülmez?<br><br>A) Kıta sahanlığının dar olması<br>B) Kıyı ile iç kesim arası ulaşımın zor olması<br>C) Girintili çıkıntılı kıyı tipinin yaygın olması<br>D) Falez oluşumunun fazla olması<br>E) Yamaç yağışlarının görülmesi<br><br><strong>Çözüm:</strong> Girintili çıkıntılı kıyılar dağların kıyıya dik uzandığı Ege kıyılarında görülür. Cevap C."
       },
       {
         id: "kpss-onlisans-10",
@@ -401,7 +397,7 @@
         subtitle: "60 Genel Yetenek + 60 Genel Kültür • Tam Çözümlü PDF",
         price: "₺180",
         defaultLink: "",
-        sample: "<strong>Örnek Matematik Sorusu:</strong> Ardışık 3 tek tam sayının toplamı 57 ise en büyük sayı kaçtır?<br><br>A) 17  B) 19  C) 21  D) 23<br><br><strong>Çözüm:</strong> Ortanca sayı 57 / 3 = 19'dur. En büyük sayı 19 + 2 = 21'dir. Cevap C."
+        sample: "<strong>Örnek Matematik Sorusu:</strong> Ardışık 3 tek tam sayının toplamı 57 ise en büyük sayı kaçtır?<br><br>A) 17  B) 19  C) 21  D) 23  E) 25<br><br><strong>Çözüm:</strong> Ortanca sayı 57 / 3 = 19'dur. En büyük sayı 19 + 2 = 21'dir. Cevap C."
       },
       {
         id: "kpss-ortaogretim-5",
@@ -410,7 +406,7 @@
         subtitle: "60 Genel Yetenek + 60 Genel Kültür • Çözümlü PDF",
         price: "₺110",
         defaultLink: "",
-        sample: "<strong>Örnek Vatandaşlık Sorusu:</strong> 1982 Anayasası'na göre yasama yetkisi aşağıdakilerden hangisine aittir?<br><br>A) Cumhurbaşkanı<br>B) Türkiye Büyük Millet Meclisi<br>C) Anayasa Mahkemesi<br>D) Yargıtay<br><br><strong>Çözüm:</strong> Anayasa'nın 7. maddesine göre yasama yetkisi Türk Milleti adına TBMM'nindir. Cevap B."
+        sample: "<strong>Örnek Vatandaşlık Sorusu:</strong> 1982 Anayasası'na göre yasama yetkisi aşağıdakilerden hangisine aittir?<br><br>A) Cumhurbaşkanı<br>B) Türkiye Büyük Millet Meclisi<br>C) Anayasa Mahkemesi<br>D) Yargıtay<br>E) Danıştay<br><br><strong>Çözüm:</strong> Anayasa'nın 7. maddesine göre yasama yetkisi Türk Milleti adına TBMM'nindir. Cevap B."
       },
       {
         id: "kpss-ortaogretim-10",
@@ -419,7 +415,7 @@
         subtitle: "60 Genel Yetenek + 60 Genel Kültür • Tam Çözümlü PDF",
         price: "₺180",
         defaultLink: "",
-        sample: "<strong>Örnek Tarih Sorusu:</strong> İlk Türk devletlerinde devlet işlerinin görüşülüp karara bağlandığı meclise ne ad verilir?<br><br>A) Kurultay  B) Divan  C) Enderun  D) Lonca<br><br><strong>Çözüm:</strong> İlk Türk devletlerinde siyasi ve ekonomik kararların alındığı meclis Kurultay'dır. Cevap A."
+        sample: "<strong>Örnek Tarih Sorusu:</strong> İlk Türk devletlerinde devlet işlerinin görüşülüp karara bağlandığı meclise ne ad verilir?<br><br>A) Kurultay  B) Divan  C) Enderun  D) Lonca  E) Meşveret<br><br><strong>Çözüm:</strong> İlk Türk devletlerinde siyasi ve ekonomik kararların alındığı meclis Kurultay'dır. Cevap A."
       },
       {
         id: "tyt-5",
@@ -428,7 +424,7 @@
         subtitle: "120 Soru • Yeni Nesil ÖSYM Tarzı • Çözümlü PDF",
         price: "₺110",
         defaultLink: "",
-        sample: "<strong>Örnek TYT Matematik Sorusu:</strong> Bir sayının 3 katının 6 eksiği 24 ise bu sayı kaçtır?<br><br>A) 8  B) 10  C) 12  D) 14<br><br><strong>Çözüm:</strong> 3x - 6 = 24 → 3x = 30 → x = 10'dur. Cevap B."
+        sample: "<strong>Örnek TYT Matematik Sorusu:</strong> Bir sayının 3 katının 6 eksiği 24 ise bu sayı kaçtır?<br><br>A) 8  B) 10  C) 12  D) 14  E) 16<br><br><strong>Çözüm:</strong> 3x - 6 = 24 → 3x = 30 → x = 10'dur. Cevap B."
       },
       {
         id: "tyt-10",
@@ -437,12 +433,12 @@
         subtitle: "120 Soru • Yeni Nesil ÖSYM Tarzı • Çözümlü PDF",
         price: "₺180",
         defaultLink: "",
-        sample: "<strong>Örnek TYT Paragraf Sorusu:</strong> Sanatçı, eserini oluştururken yalnızca kendi iç dünyasını değil, yaşadığı toplumun sessiz çığlıklarını da tuvale yansıtır.<br>Bu cümleden kesin olarak çıkarılabilecek yargı hangisidir?<br><br>A) Sanat eserleri yalnızca toplumsal sorunları anlatır.<br>B) Sanatçı hem bireysel hem toplumsal unsurları eserine taşır.<br><br><strong>Çözüm:</strong> 'Yalnızca kendi iç dünyasını değil, toplumun çığlıklarını da' ifadesi her iki unsurun birlikte yer aldığını gösterir. Cevap B."
+        sample: "<strong>Örnek TYT Paragraf Sorusu:</strong> Sanatçı, eserini oluştururken yalnızca kendi iç dünyasını değil, yaşadığı toplumun sessiz çığlıklarını da tuvale yansıtır.<br>Bu cümleden kesin olarak çıkarılabilecek yargı hangisidir?<br><br>A) Sanat eserleri yalnızca toplumsal sorunları anlatır.<br>B) Sanatçı hem bireysel hem toplumsal unsurları eserine taşır.<br>C) Toplum sanatçıdan bağımsızdır.<br>D) Sanatçının iç dünyası eserine yansımaz.<br>E) Sanat sadece estetik kaygı taşır.<br><br><strong>Çözüm:</strong> 'Yalnızca kendi iç dünyasını değil, toplumun çığlıklarını da' ifadesi her iki unsurun birlikte yer aldığını gösterir. Cevap B."
       }
     ];
 
     // =========================================================================
-    // VARSAYILAN DENEME HAVUZU (Admin panelinden "Kod Olarak Kopyala" ile güncelleyebilirsin)
+    // VARSAYILAN DENEME HAVUZU (Güncel 5 Şıklı ÖSYM Formatı)
     // =========================================================================
     const defaultExamPacks = [
       {
@@ -451,31 +447,31 @@
         questions: [
           {
             q: "Aşağıdaki cümlelerin hangisinde 'de' bağlacının yazımıyla ilgili bir yanlışlık yapılmıştır?",
-            options: ["Sen de bizimle gelmelisin.", "Evde kimse kalmamıştı.", "Kitabı masada unutmuşum.", "Yarınki toplantıya oda katılacak."],
+            options: ["Sen de bizimle gelmelisin.", "Evde kimse kalmamıştı.", "Kitabı masada unutmuşum.", "Yarınki toplantıya oda katılacak.", "O da bizim gibi düşünüyor."],
             answer: 3,
             explain: "'o da' bağlacı ayrı yazılmalıdır. Doğru cevap D şıkkıdır."
           },
           {
             q: "Ardışık 3 tek tam sayının toplamı 57 ise en büyük sayı kaçtır?",
-            options: ["17", "19", "21", "23"],
+            options: ["17", "19", "21", "23", "25"],
             answer: 2,
             explain: "Ortanca sayı 57 / 3 = 19'dur. En büyük sayı 19 + 2 = 21'dir."
           },
           {
             q: "İlk Türk devletlerinde devlet işlerinin görüşülüp karara bağlandığı meclise ne ad verilir?",
-            options: ["Kurultay", "Divan", "Enderun", "Lonca"],
+            options: ["Kurultay", "Divan", "Enderun", "Lonca", "Meşveret"],
             answer: 0,
             explain: "İlk Türk devletlerinde siyasi ve ekonomik kararların alındığı meclis Kurultay'dır."
           },
           {
             q: "Türkiye'de dağların kıyıya paralel uzandığı bölgelerde aşağıdakilerden hangisi görülmez?",
-            options: ["Kıta sahanlığının dar olması", "Kıyı ile iç kesim arası ulaşımın zor olması", "Girintili çıkıntılı kıyı tipinin yaygın olması", "Falez oluşumunun fazla olması"],
+            options: ["Kıta sahanlığının dar olması", "Kıyı ile iç kesim arası ulaşımın zor olması", "Girintili çıkıntılı kıyı tipinin yaygın olması", "Falez oluşumunun fazla olması", "Yamaç yağışlarının görülmesi"],
             answer: 2,
             explain: "Girintili çıkıntılı kıyılar dağların kıyıya dik uzandığı Ege kıyılarında görülür."
           },
           {
             q: "1982 Anayasası'na göre yasama yetkisi aşağıdakilerden hangisine aittir?",
-            options: ["Cumhurbaşkanı", "Türkiye Büyük Millet Meclisi", "Anayasa Mahkemesi", "Yargıtay"],
+            options: ["Cumhurbaşkanı", "Türkiye Büyük Millet Meclisi", "Anayasa Mahkemesi", "Yargıtay", "Danıştay"],
             answer: 1,
             explain: "Anayasa'nın 7. maddesine göre yasama yetkisi Türk Milleti adına TBMM'nindir."
           }
@@ -487,25 +483,25 @@
         questions: [
           {
             q: "Bir sayının 3 katının 6 eksiği 24 ise bu sayı kaçtır?",
-            options: ["8", "10", "12", "14"],
+            options: ["8", "10", "12", "14", "16"],
             answer: 1,
             explain: "3x - 6 = 24 → 3x = 30 → x = 10'dur."
           },
           {
             q: "Sanatçı, eserini oluştururken yalnızca kendi iç dünyasını değil, yaşadığı toplumun sessiz çığlıklarını da tuvale yansıtır. Bu cümleden kesin olarak çıkarılabilecek yargı hangisidir?",
-            options: ["Sanat eserleri yalnızca toplumsal sorunları anlatır.", "Sanatçı hem bireysel hem toplumsal unsurları eserine taşır.", "Toplum sanatçıdan bağımsızdır.", "Sanatçının iç dünyası eserine yansımaz."],
+            options: ["Sanat eserleri yalnızca toplumsal sorunları anlatır.", "Sanatçı hem bireysel hem toplumsal unsurları eserine taşır.", "Toplum sanatçıdan bağımsızdır.", "Sanatçının iç dünyası eserine yansımaz.", "Sanat sadece estetik kaygı taşır."],
             answer: 1,
             explain: "'Yalnızca kendi iç dünyasını değil, toplumun çığlıklarını da' ifadesi her iki unsurun birlikte yer aldığını gösterir."
           },
           {
             q: "Bir malın fiyatına %20 zam yapıldıktan sonra yeni fiyat üzerinden %20 indirim yapılırsa malın fiyatı ilk duruma göre nasıl değişir?",
-            options: ["Değişmez", "%4 artar", "%4 azalır", "%2 azalır"],
+            options: ["Değişmez", "%4 artar", "%4 azalır", "%2 azalır", "%2 artar"],
             answer: 2,
             explain: "100 TL → %20 zamla 120 TL → %20 indirimle 96 TL olur (%4 azalır)."
           },
           {
             q: "Aşağıdakilerden hangisi İlk Çağ uygarlıklarından Sümerlere ait bir özelliktir?",
-            options: ["Yazıyı icat etmeleri", "Parayı bulmaları", "Alfabeyi geliştirmeleri", "Demiri ilk kez işlemeleri"],
+            options: ["Yazıyı icat etmeleri", "Parayı bulmaları", "Alfabeyi geliştirmeleri", "Demiri ilk kez işlemeleri", "Kâğıdı icat etmeleri"],
             answer: 0,
             explain: "Çivi yazısını icat eden uygarlık Sümerlerdir."
           }
@@ -517,19 +513,19 @@
         questions: [
           {
             q: "Amasya Genelgesi'nde yer alan 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddesi aşağıdakilerden hangisinin göstergesidir?",
-            options: ["Saltanatın güçlendirildiğinin", "Ulusal egemenliğe dayalı yeni bir düzenin amaçlandığının", "Manda yönetiminin kabul edildiğinin", "Osmanlı Mebusan Meclisi'nin açıldığının"],
+            options: ["Saltanatın güçlendirildiğinin", "Ulusal egemenliğe dayalı yeni bir düzenin amaçlandığının", "Manda yönetiminin kabul edildiğinin", "Osmanlı Mebusan Meclisi'nin açıldığının", "Temsil Heyeti'nin görevinin sona erdiğinin"],
             answer: 1,
             explain: "Milletin azim ve kararı vurgusu doğrudan ulusal egemenlik ilkesini gösterir."
           },
           {
             q: "Osmanlı Devleti'nde toprak gelirlerinin askeri hizmet karşılığı devlet görevlilerine bırakıldığı sistem hangisidir?",
-            options: ["Tımar Sistemi", "İltizam Sistemi", "Malikane Sistemi", "Lonca Sistemi"],
+            options: ["Tımar Sistemi", "İltizam Sistemi", "Malikane Sistemi", "Lonca Sistemi", "Devşirme Sistemi"],
             answer: 0,
             explain: "Tımar sistemi ile hem üretim devamlılığı hem de asker yetiştirilmesi sağlanmıştır."
           },
           {
             q: "1982 Anayasası'na göre Türkiye'nin yönetim şekli hangisidir?",
-            options: ["Meşrutiyet", "Cumhuriyet", "Konfederasyon", "Oligarşi"],
+            options: ["Meşrutiyet", "Cumhuriyet", "Konfederasyon", "Oligarşi", "Teokrasi"],
             answer: 1,
             explain: "Anayasa'nın 1. maddesine göre Türkiye Devleti bir Cumhuriyettir."
           }
@@ -581,21 +577,82 @@
       }
     }
 
-    function createNewExamPack() {
-      const titleInput = document.getElementById("newPackTitleInput");
-      const title = titleInput.value.trim();
+    // Hazır metni otomatik 5 şıklı sorulara dönüştüren fonksiyon
+    function importBulkExam() {
+      const title = document.getElementById("bulkPackTitleInput").value.trim();
+      const rawText = document.getElementById("bulkQuestionsInput").value.trim();
+
       if (!title) {
         alert("Lütfen deneme için bir başlık yaz.");
         return;
       }
+      if (!rawText) {
+        alert("Lütfen hazır deneme metnini kutuya yapıştır.");
+        return;
+      }
+
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+      const parsedQuestions = [];
+      let current = null;
+      const letterMap = { A: 0, B: 1, C: 2, D: 3, E: 4 };
+
+      function pushCurrent() {
+        if (current && current.q && current.options.length >= 2) {
+          parsedQuestions.push({
+            q: current.q.trim(),
+            options: current.options,
+            answer: current.answer !== null ? current.answer : 0,
+            explain: current.explain.trim() || "Açıklama eklenmemiş."
+          });
+        }
+      }
+
+      for (const line of lines) {
+        // Yeni soru başlangıcı: "1.", "1)", "Soru 1:"
+        const qMatch = line.match(/^(?:Soru\s*)?\d+\s*[\.\)\-:]\s*(.+)$/i);
+        // Şık satırı: "A) ...", "A. ...", "a) ..."
+        const optMatch = line.match(/^([A-Ea-e])\s*[\)\.\-]\s*(.+)$/);
+        // Cevap satırı: "Cevap: B", "Doğru Cevap: C"
+        const ansMatch = line.match(/^(?:Doğru\s*)?Cevap\s*[:\-]\s*([A-Ea-e])/i);
+        // Çözüm satırı: "Çözüm: ..."
+        const expMatch = line.match(/^Çözüm\s*[:\-]\s*(.+)$/i);
+
+        if (ansMatch && current) {
+          current.answer = letterMap[ansMatch[1].toUpperCase()];
+        } else if (expMatch && current) {
+          current.explain = expMatch[1];
+        } else if (optMatch && current) {
+          const idx = letterMap[optMatch[1].toUpperCase()];
+          current.options[idx] = optMatch[2];
+        } else if (qMatch) {
+          pushCurrent();
+          current = { q: qMatch[1], options: [], answer: null, explain: "" };
+        } else if (current) {
+          if (current.options.length === 0) {
+            current.q += " " + line;
+          } else {
+            current.explain += (current.explain ? " " : "") + line;
+          }
+        } else {
+          current = { q: line, options: [], answer: null, explain: "" };
+        }
+      }
+      pushCurrent();
+
+      if (!parsedQuestions.length) {
+        alert("Metinden soru ayrıştırılamadı. Lütfen '1. Soru', 'A) Şık', 'Cevap: B' formatında yapıştırdığından emin ol.");
+        return;
+      }
+
       const packs = getExamPacks();
       const id = "pack-" + Date.now();
-      packs.unshift({ id, title, questions: [] });
+      packs.unshift({ id, title, questions: parsedQuestions });
       saveExamPacks(packs);
-      titleInput.value = "";
+
+      document.getElementById("bulkPackTitleInput").value = "";
+      document.getElementById("bulkQuestionsInput").value = "";
       refreshExamDropdowns();
-      document.getElementById("adminTargetPackSelect").value = id;
-      alert("Yeni deneme oluşturuldu! Şimdi sağ taraftan soru ekleyebilirsin.");
+      alert(`"${title}" başarıyla eklendi! Toplam ${parsedQuestions.length} adet şıklanabilen soru yüklendi.`);
     }
 
     function deleteExamPack(packId) {
@@ -612,11 +669,12 @@
       const b = document.getElementById("newOptB").value.trim();
       const c = document.getElementById("newOptC").value.trim();
       const d = document.getElementById("newOptD").value.trim();
+      const e = document.getElementById("newOptE").value.trim();
       const answer = parseInt(document.getElementById("newQCorrect").value, 10);
       const explain = document.getElementById("newQExplain").value.trim() || "Açıklama eklenmemiş.";
 
-      if (!q || !a || !b || !c || !d) {
-        alert("Lütfen soru metnini ve A, B, C, D şıklarının tamamını doldur.");
+      if (!q || !a || !b || !c || !d || !e) {
+        alert("Lütfen soru metnini ve A, B, C, D, E şıklarının tamamını doldur.");
         return;
       }
 
@@ -624,7 +682,7 @@
       const pack = packs.find(p => p.id === packId);
       if (!pack) return;
 
-      pack.questions.push({ q, options: [a, b, c, d], answer, explain });
+      pack.questions.push({ q, options: [a, b, c, d, e], answer, explain });
       saveExamPacks(packs);
 
       document.getElementById("newQText").value = "";
@@ -632,10 +690,11 @@
       document.getElementById("newOptB").value = "";
       document.getElementById("newOptC").value = "";
       document.getElementById("newOptD").value = "";
+      document.getElementById("newOptE").value = "";
       document.getElementById("newQExplain").value = "";
 
       refreshExamDropdowns();
-      alert("Soru eklendi! (Toplam " + pack.questions.length + " soru)");
+      alert("5 şıklı soru eklendi! (Toplam " + pack.questions.length + " soru)");
     }
 
     function exportBanksCode() {
@@ -711,7 +770,7 @@
       const packs = getExamPacks();
       const pack = packs.find(p => p.id === packId) || packs[0];
       if (!pack || !pack.questions.length) {
-        alert("Bu denemede henüz soru yok. Önce #admin panelinden soru ekle.");
+        alert("Bu denemede henüz soru yok. Önce #admin panelinden deneme yükle.");
         return;
       }
       currentQuestions = pack.questions;
@@ -872,9 +931,6 @@
       document.getElementById("roomLobby").classList.remove("hidden");
     }
 
-    // =========================================================================
-    // BLOG VE SORU-CEVAP VERİLERİ
-    // =========================================================================
     const blogPosts = [
       {
         id: "deneme-analizi",
