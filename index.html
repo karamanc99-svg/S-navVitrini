@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SınavVitrini – Dijital Deneme Setleri, Sınav Odası ve Rehber</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tarayıcıda PDF okumak için PDF.js kütüphanesi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
@@ -60,13 +62,13 @@
     <!-- 2. BÖLÜM: ZAMAN AYARLI BİREYSEL & GRUP SINAV ODASI -->
     <div id="roomSection" class="hidden space-y-6">
 
-      <!-- YÖNETİCİ PANELİ: HAZIR DENEME YÜKLEME (Sadece #admin modunda görünür) -->
+      <!-- YÖNETİCİ PANELİ: PDF'DEN VE METİNDEN HAZIR DENEME YÜKLEME (Sadece #adminck modunda görünür) -->
       <section id="adminExamPanel" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900 mb-1">Yönetici Modu (#admin)</span>
-            <h2 class="text-xl font-extrabold text-slate-900">Hazır Deneme Yükleme Paneli (5 Şıklı)</h2>
-            <p class="text-xs text-slate-600">Elindeki hazır denemeyi tek seferde yapıştır, sistem otomatik olarak şıklanabilir 5 şıklı denemeye çevirsin.</p>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900 mb-1">Yönetici Modu (#adminck)</span>
+            <h2 class="text-xl font-extrabold text-slate-900">PDF & Hazır Deneme Yükleme Paneli (5 Şıklı)</h2>
+            <p class="text-xs text-slate-600">Deneme PDF'ini seçip okut veya metni doğrudan yapıştır; sistem otomatik olarak şıklanabilir 5 şıklı denemeye çevirsin.</p>
           </div>
           <button onclick="exportBanksCode()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
             Kod Olarak Kopyala (Kalıcı Yap)
@@ -74,16 +76,27 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- SOL: Hazır Denemeyi Toplu Yapıştır -->
+          <!-- SOL: PDF Yükle + Metni Otomatik Ayır -->
           <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-900">A) Hazır Denemeyi Toplu Yükle</h3>
-            <input type="text" id="bulkPackTitleInput" placeholder="Deneme Başlığı (Örn: KPSS 2026 Türkçe Deneme 1)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-            <textarea id="bulkQuestionsInput" rows="10" placeholder="1. Soru metni...&#10;A) Şık 1&#10;B) Şık 2&#10;C) Şık 3&#10;D) Şık 4&#10;E) Şık 5&#10;Cevap: B&#10;Çözüm: Kısa açıklama..." class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl"></textarea>
-            <button onclick="importBulkExam()" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">
-              Hazır Denemeyi Otomatik Ayır ve Ekle
+            <h3 class="text-sm font-bold text-slate-900">A) PDF'den Yükle veya Toplu Metin Yapıştır</h3>
+
+            <!-- PDF Yükleme Kutusu -->
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+              <label class="block text-xs font-bold text-indigo-900">1. PDF Dosyası Seç (Otomatik Metin Çıkar)</label>
+              <input type="file" id="pdfFileInput" accept="application/pdf" class="block w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-700 file:text-white hover:file:bg-indigo-800" />
+              <button onclick="extractTextFromPdf()" id="extractPdfBtn" class="w-full py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
+                PDF'i Oku ve Aşağıdaki Kutuya Aktar
+              </button>
+              <p id="pdfStatusText" class="text-[11px] text-indigo-700 hidden"></p>
+            </div>
+
+            <input type="text" id="bulkPackTitleInput" placeholder="Deneme Başlığı (Örn: KPSS 2026 Genel Deneme 1)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            <textarea id="bulkQuestionsInput" rows="10" placeholder="PDF'i okuttuğunda metin buraya gelir (istersen düzenleyebilirsin).&#10;&#10;1. Soru metni...&#10;A) Şık 1&#10;B) Şık 2&#10;C) Şık 3&#10;D) Şık 4&#10;E) Şık 5&#10;Cevap: B&#10;Çözüm: Kısa açıklama..." class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl"></textarea>
+            <button onclick="importBulkExam()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+              Hazır Denemeyi Şıklanabilir Olarak Ekle
             </button>
             <p class="text-[11px] text-slate-500">
-              İpucu: Her soruyu <strong>1.</strong>, <strong>2.</strong> diye başlat, şıkları <strong>A) B) C) D) E)</strong> şeklinde yaz, altına <strong>Cevap: A</strong> ve istersen <strong>Çözüm: ...</strong> ekle.
+              Not: Taranmış resim PDF'leri yerine metin tabanlı PDF'lerde en iyi sonucu verir. Gerekirse aktarım sonrası metin kutusunda <strong>Cevap: B</strong> gibi satırları kontrol edebilirsin.
             </p>
           </div>
 
@@ -359,6 +372,71 @@
   </div>
 
   <script>
+    // PDF.js worker ayarı
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // PDF dosyasından metin çıkaran fonksiyon
+    async function extractTextFromPdf() {
+      const fileInput = document.getElementById("pdfFileInput");
+      const statusEl = document.getElementById("pdfStatusText");
+      const btn = document.getElementById("extractPdfBtn");
+      const targetTextarea = document.getElementById("bulkQuestionsInput");
+      const titleInput = document.getElementById("bulkPackTitleInput");
+
+      if (!fileInput.files || !fileInput.files[0]) {
+        alert("Lütfen önce bir PDF dosyası seç.");
+        return;
+      }
+
+      const file = fileInput.files[0];
+      if (!titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.pdf$/i, "");
+      }
+
+      btn.disabled = true;
+      btn.textContent = "PDF okunuyor...";
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = "Sayfalar taranıyor, lütfen bekle...";
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = "";
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          let lastY = null;
+          let pageText = "";
+
+          for (const item of content.items) {
+            const currentY = item.transform ? item.transform[5] : null;
+            if (lastY !== null && currentY !== null && Math.abs(currentY - lastY) > 6) {
+              pageText += "\n";
+            } else if (pageText && !pageText.endsWith(" ") && !pageText.endsWith("\n")) {
+              pageText += " ";
+            }
+            pageText += item.str;
+            lastY = currentY;
+          }
+          fullText += pageText.trim() + "\n\n";
+          statusEl.textContent = `Sayfa ${pageNum} / ${pdf.numPages} okundu...`;
+        }
+
+        targetTextarea.value = fullText.trim();
+        statusEl.textContent = `Tamamlandı! Toplam ${pdf.numPages} sayfa metin olarak aktarıldı. Şimdi aşağıdaki yeşil butona basarak şıklanabilir denemeye çevirebilirsin.`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "PDF okunurken bir hata oluştu. Dosyanın şifresiz ve metin tabanlı olduğundan emin ol.";
+        alert("PDF okunamadı. Taranmış resim PDF'i olabilir veya dosya bozuk olabilir.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "PDF'i Oku ve Aşağıdaki Kutuya Aktar";
+      }
+    }
+
     // =========================================================================
     // Shopier ürün linklerini aşağıdaki "defaultLink" alanlarına yazabilirsin.
     // =========================================================================
@@ -577,7 +655,7 @@
       }
     }
 
-    // Hazır metni otomatik 5 şıklı sorulara dönüştüren fonksiyon
+    // Hazır metni veya PDF'den çıkarılan metni otomatik 5 şıklı sorulara dönüştüren fonksiyon
     function importBulkExam() {
       const title = document.getElementById("bulkPackTitleInput").value.trim();
       const rawText = document.getElementById("bulkQuestionsInput").value.trim();
@@ -587,7 +665,7 @@
         return;
       }
       if (!rawText) {
-        alert("Lütfen hazır deneme metnini kutuya yapıştır.");
+        alert("Lütfen önce PDF okut veya hazır deneme metnini kutuya yapıştır.");
         return;
       }
 
@@ -608,13 +686,9 @@
       }
 
       for (const line of lines) {
-        // Yeni soru başlangıcı: "1.", "1)", "Soru 1:"
         const qMatch = line.match(/^(?:Soru\s*)?\d+\s*[\.\)\-:]\s*(.+)$/i);
-        // Şık satırı: "A) ...", "A. ...", "a) ..."
         const optMatch = line.match(/^([A-Ea-e])\s*[\)\.\-]\s*(.+)$/);
-        // Cevap satırı: "Cevap: B", "Doğru Cevap: C"
         const ansMatch = line.match(/^(?:Doğru\s*)?Cevap\s*[:\-]\s*([A-Ea-e])/i);
-        // Çözüm satırı: "Çözüm: ..."
         const expMatch = line.match(/^Çözüm\s*[:\-]\s*(.+)$/i);
 
         if (ansMatch && current) {
@@ -640,7 +714,7 @@
       pushCurrent();
 
       if (!parsedQuestions.length) {
-        alert("Metinden soru ayrıştırılamadı. Lütfen '1. Soru', 'A) Şık', 'Cevap: B' formatında yapıştırdığından emin ol.");
+        alert("Metinden soru ayrıştırılamadı. Lütfen '1. Soru', 'A) Şık', 'Cevap: B' formatında olduğundan emin ol.");
         return;
       }
 
@@ -651,6 +725,8 @@
 
       document.getElementById("bulkPackTitleInput").value = "";
       document.getElementById("bulkQuestionsInput").value = "";
+      document.getElementById("pdfFileInput").value = "";
+      document.getElementById("pdfStatusText").classList.add("hidden");
       refreshExamDropdowns();
       alert(`"${title}" başarıyla eklendi! Toplam ${parsedQuestions.length} adet şıklanabilen soru yüklendi.`);
     }
@@ -770,7 +846,7 @@
       const packs = getExamPacks();
       const pack = packs.find(p => p.id === packId) || packs[0];
       if (!pack || !pack.questions.length) {
-        alert("Bu denemede henüz soru yok. Önce #admin panelinden deneme yükle.");
+        alert("Bu denemede henüz soru yok. Önce #adminck panelinden deneme yükle.");
         return;
       }
       currentQuestions = pack.questions;
@@ -972,7 +1048,7 @@
     ];
 
     function isAdminMode() {
-      return window.location.hash === "#admin";
+      return window.location.hash === "#adminck";
     }
 
     function updateAdminVisibility() {
