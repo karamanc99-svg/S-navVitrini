@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SınavVitrini – Dijital Deneme Setleri, Rehber ve Soru-Cevap</title>
+  <title>SınavVitrini – Dijital Deneme Setleri, Sınav Odası ve Rehber</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
@@ -13,11 +13,14 @@
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <span class="text-2xl font-extrabold text-indigo-700 tracking-tight">SınavVitrini</span>
-        <p class="text-xs text-slate-500">ÖSYM formatında çözümlü dijital PDF deneme setleri, çalışma rehberi ve soru-cevap</p>
+        <p class="text-xs text-slate-500">ÖSYM formatında çözümlü dijital PDF deneme setleri, canlı sınav odası ve rehber</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="switchTab('products')" id="tabBtnProducts" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition">
           Deneme Setleri
+        </button>
+        <button onclick="switchTab('room')" id="tabBtnRoom" class="px-4 py-2 text-sm font-semibold rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
+          Sınav Odası (Canlı)
         </button>
         <button onclick="switchTab('blog')" id="tabBtnBlog" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition">
           Rehber / Blog
@@ -56,7 +59,163 @@
       <section id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
     </div>
 
-    <!-- 2. BÖLÜM: REHBER / BLOG -->
+    <!-- 2. BÖLÜM: ZAMAN AYARLI BİREYSEL & GRUP SINAV ODASI -->
+    <div id="roomSection" class="hidden">
+      <!-- Lobi (Giriş / Oda Kurma) -->
+      <section id="roomLobby" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 mb-2">Ücretsiz Pratik Alanı</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+            Zaman Ayarlı Sınav Odası
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
+            İster bireysel çalış, ister arkadaşlarınla aynı oda kodunu (ör. <span class="font-mono font-bold text-indigo-700">SV-4821</span>) paylaşarak toplu deneme başlat.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Mod Seçimi ve Ayarlar -->
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">1. Sınavı Ayarla</h2>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Adın / Rumuzun</label>
+              <input type="text" id="playerNameInput" placeholder="Örn: Ahmet" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sınav / Branş Seç</label>
+              <select id="examPackSelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="genel-kpss">KPSS Genel Kültür & Yetenek (Mini Deneme)</option>
+                <option value="tyt-karma">TYT Karma (Türkçe - Matematik - Sosyal)</option>
+                <option value="tarih-vatandaslik">KPSS Tarih & Vatandaşlık Hızlı Test</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Süre (Dakika – Manuel Ayar)</label>
+              <input type="number" id="durationInput" min="1" max="180" value="10" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" />
+              <p class="text-[11px] text-slate-500 mt-1">1 ile 180 dakika arasında istediğin süreyi girebilirsin.</p>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="startSoloExam()" class="w-full py-3 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">
+                Bireysel Olarak Hemen Başla
+              </button>
+            </div>
+          </div>
+
+          <!-- Grup Odası Oluştur / Katıl -->
+          <div class="bg-emerald-50/60 p-5 rounded-2xl border border-emerald-200 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <h2 class="text-lg font-bold text-emerald-900">2. Arkadaş Grubu Modu</h2>
+              <p class="text-xs text-emerald-800 leading-relaxed">
+                Oda kodu oluşturup arkadaşlarına gönder. Herkes aynı oda koduyla girip aynı süre içinde çözer ve bitince sonuçlarını karşılaştırır.
+              </p>
+
+              <button onclick="createGroupRoom()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                Yeni Grup Odası Oluştur (SV-XXXX)
+              </button>
+
+              <div class="relative flex py-1 items-center">
+                <div class="flex-grow border-t border-emerald-200"></div>
+                <span class="flex-shrink mx-3 text-[11px] font-semibold text-emerald-700">VEYA MEVCUT ODAYA KATIL</span>
+                <div class="flex-grow border-t border-emerald-200"></div>
+              </div>
+
+              <div class="flex gap-2">
+                <input type="text" id="joinRoomCodeInput" placeholder="SV-1234" class="flex-1 px-3 py-2 text-sm font-mono uppercase border border-emerald-300 rounded-xl bg-white" />
+                <button onclick="joinGroupRoom()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                  Katıl
+                </button>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-emerald-800 bg-white/70 p-3 rounded-xl border border-emerald-200/70">
+              İpucu: Süre dolduğunda sınav otomatik olarak biter ve doğru/yanlış/boş ile net sayın hesaplanır.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aktif Sınav Ekranı -->
+      <section id="roomActive" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span id="activeModeBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">Bireysel Mod</span>
+            <span id="activeRoomCodeDisplay" class="hidden px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-800"></span>
+            <button id="copyRoomLinkBtn" onclick="copyRoomInfo()" class="hidden text-xs underline text-emerald-700 font-semibold">Kodu Kopyala</button>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <p class="text-[11px] text-slate-500 font-semibold uppercase">Kalan Süre</p>
+              <p id="examTimer" class="text-2xl font-mono font-extrabold text-rose-600">10:00</p>
+            </div>
+            <button onclick="finishExam()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">
+              Sınavı Bitir
+            </button>
+          </div>
+        </div>
+
+        <!-- Sorular -->
+        <div id="examQuestionsContainer" class="space-y-4"></div>
+
+        <div class="flex justify-end">
+          <button onclick="finishExam()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-sm">
+            Sınavı Tamamla ve Sonuçları Gör
+          </button>
+        </div>
+      </section>
+
+      <!-- Sonuç Ekranı -->
+      <section id="roomResult" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-5">
+          <h2 class="text-2xl font-extrabold text-slate-900">Sınav Tamamlandı!</h2>
+          <p id="resultSummaryText" class="text-sm text-slate-600"></p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+            <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl">
+              <p class="text-xs font-semibold text-emerald-700">Doğru</p>
+              <p id="resCorrect" class="text-3xl font-extrabold text-emerald-800">0</p>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 p-4 rounded-2xl">
+              <p class="text-xs font-semibold text-rose-700">Yanlış</p>
+              <p id="resWrong" class="text-3xl font-extrabold text-rose-800">0</p>
+            </div>
+            <div class="bg-slate-100 border border-slate-200 p-4 rounded-2xl">
+              <p class="text-xs font-semibold text-slate-600">Boş</p>
+              <p id="resBlank" class="text-3xl font-extrabold text-slate-800">0</p>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-2xl">
+              <p class="text-xs font-semibold text-indigo-700">Net (4Y = 1D)</p>
+              <p id="resNet" class="text-3xl font-extrabold text-indigo-800">0</p>
+            </div>
+          </div>
+
+          <div id="groupLeaderboardBox" class="hidden max-w-2xl mx-auto text-left bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Grup Odası Sıralaması</h3>
+              <span id="leaderboardRoomCode" class="text-xs font-mono font-bold text-emerald-700"></span>
+            </div>
+            <div id="leaderboardList" class="space-y-2 text-sm"></div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="resetToLobby()" class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">
+              Yeni Sınav Başlat
+            </button>
+            <button onclick="switchTab('products')" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition">
+              PDF Deneme Setlerini İncele
+            </button>
+          </div>
+        </div>
+
+        <!-- Çözüm İncelemesi -->
+        <div id="reviewContainer" class="space-y-4"></div>
+      </section>
+    </div>
+
+    <!-- 3. BÖLÜM: REHBER / BLOG -->
     <div id="blogSection" class="hidden">
       <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
@@ -71,7 +230,7 @@
       <section id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></section>
     </div>
 
-    <!-- 3. BÖLÜM: SORU - CEVAP -->
+    <!-- 4. BÖLÜM: SORU - CEVAP -->
     <div id="qaSection" class="hidden">
       <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
@@ -152,7 +311,9 @@
   </div>
 
   <script>
+    // =========================================================================
     // Kendi Shopier ürün linklerini aşağıdaki "defaultLink" alanlarına yazabilirsin.
+    // =========================================================================
     const products = [
       {
         id: "kpss-lisans-5",
@@ -228,6 +389,317 @@
       }
     ];
 
+    // =========================================================================
+    // SINAV ODASI SORU HAVUZU (İstediğin kadar soru ekleyebilirsin)
+    // =========================================================================
+    const examBanks = {
+      "genel-kpss": [
+        {
+          q: "Aşağıdaki cümlelerin hangisinde 'de' bağlacının yazımıyla ilgili bir yanlışlık yapılmıştır?",
+          options: ["Sen de bizimle gelmelisin.", "Evde kimse kalmamıştı.", "Kitabı masada unutmuşum.", "Yarınki toplantıya oda katılacak."],
+          answer: 3,
+          explain: "'o da' bağlacı ayrı yazılmalıdır. Doğru cevap D şıkkıdır."
+        },
+        {
+          q: "Ardışık 3 tek tam sayının toplamı 57 ise en büyük sayı kaçtır?",
+          options: ["17", "19", "21", "23"],
+          answer: 2,
+          explain: "Ortanca sayı 57 / 3 = 19'dur. En büyük sayı 19 + 2 = 21'dir."
+        },
+        {
+          q: "İlk Türk devletlerinde devlet işlerinin görüşülüp karara bağlandığı meclise ne ad verilir?",
+          options: ["Kurultay", "Divan", "Enderun", "Lonca"],
+          answer: 0,
+          explain: "İlk Türk devletlerinde siyasi ve ekonomik kararların alındığı meclis Kurultay'dır."
+        },
+        {
+          q: "Türkiye'de dağların kıyıya paralel uzandığı bölgelerde aşağıdakilerden hangisi görülmez?",
+          options: ["Kıta sahanlığının dar olması", "Kıyı ile iç kesim arası ulaşımın zor olması", "Girintili çıkıntılı kıyı tipinin yaygın olması", "Falez oluşumunun fazla olması"],
+          answer: 2,
+          explain: "Girintili çıkıntılı kıyılar dağların kıyıya dik uzandığı Ege kıyılarında görülür."
+        },
+        {
+          q: "1982 Anayasası'na göre yasama yetkisi aşağıdakilerden hangisine aittir?",
+          options: ["Cumhurbaşkanı", "Türkiye Büyük Millet Meclisi", "Anayasa Mahkemesi", "Yargıtay"],
+          answer: 1,
+          explain: "Anayasa'nın 7. maddesine göre yasama yetkisi Türk Milleti adına TBMM'nindir."
+        }
+      ],
+      "tyt-karma": [
+        {
+          q: "Bir sayının 3 katının 6 eksiği 24 ise bu sayı kaçtır?",
+          options: ["8", "10", "12", "14"],
+          answer: 1,
+          explain: "3x - 6 = 24 → 3x = 30 → x = 10'dur."
+        },
+        {
+          q: "Sanatçı, eserini oluştururken yalnızca kendi iç dünyasını değil, yaşadığı toplumun sessiz çığlıklarını da tuvale yansıtır. Bu cümleden kesin olarak çıkarılabilecek yargı hangisidir?",
+          options: ["Sanat eserleri yalnızca toplumsal sorunları anlatır.", "Sanatçı hem bireysel hem toplumsal unsurları eserine taşır.", "Toplum sanatçıdan bağımsızdır.", "Sanatçının iç dünyası eserine yansımaz."],
+          answer: 1,
+          explain: "'Yalnızca kendi iç dünyasını değil, toplumun çığlıklarını da' ifadesi her iki unsurun birlikte yer aldığını gösterir."
+        },
+        {
+          q: "Bir malın fiyatına %20 zam yapıldıktan sonra yeni fiyat üzerinden %20 indirim yapılırsa malın fiyatı ilk duruma göre nasıl değişir?",
+          options: ["Değişmez", "%4 artar", "%4 azalır", "%2 azalır"],
+          answer: 2,
+          explain: "100 TL → %20 zamla 120 TL → %20 indirimle 96 TL olur (%4 azalır)."
+        },
+        {
+          q: "Aşağıdakilerden hangisi İlk Çağ uygarlıklarından Sümerlere ait bir özelliktir?",
+          options: ["Yazıyı icat etmeleri", "Parayı bulmaları", "Alfabeyi geliştirmeleri", "Demiri ilk kez işlemeleri"],
+          answer: 0,
+          explain: "Çivi yazısını icat eden uygarlık Sümerlerdir."
+        }
+      ],
+      "tarih-vatandaslik": [
+        {
+          q: "Amasya Genelgesi'nde yer alan 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddesi aşağıdakilerden hangisinin göstergesidir?",
+          options: ["Saltanatın güçlendirildiğinin", "Ulusal egemenliğe dayalı yeni bir düzenin amaçlandığının", "Manda yönetiminin kabul edildiğinin", "Osmanlı Mebusan Meclisi'nin açıldığının"],
+          answer: 1,
+          explain: "Milletin azim ve kararı vurgusu doğrudan ulusal egemenlik ilkesini gösterir."
+        },
+        {
+          q: "Osmanlı Devleti'nde toprak gelirlerinin askeri hizmet karşılığı devlet görevlilerine bırakıldığı sistem hangisidir?",
+          options: ["Tımar Sistemi", "İltizam Sistemi", "Malikane Sistemi", "Lonca Sistemi"],
+          answer: 0,
+          explain: "Tımar sistemi ile hem üretim devamlılığı hem de asker yetiştirilmesi sağlanmıştır."
+        },
+        {
+          q: "1982 Anayasası'na göre Türkiye'nin yönetim şekli hangisidir?",
+          options: ["Meşrutiyet", "Cumhuriyet", "Konfederasyon", "Oligarşi"],
+          answer: 1,
+          explain: "Anayasa'nın 1. maddesine göre Türkiye Devleti bir Cumhuriyettir."
+        }
+      ]
+    };
+
+    let currentQuestions = [];
+    let userAnswers = {};
+    let timerInterval = null;
+    let remainingSeconds = 0;
+    let currentRoomCode = null;
+    let currentMode = "solo"; // "solo" or "group"
+    let currentPlayerName = "Öğrenci";
+
+    function generateRoomCode() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return "SV-" + num;
+    }
+
+    function startSoloExam() {
+      currentMode = "solo";
+      currentRoomCode = null;
+      currentPlayerName = document.getElementById("playerNameInput").value.trim() || "Öğrenci";
+      const packKey = document.getElementById("examPackSelect").value;
+      const mins = Math.max(1, Math.min(180, parseInt(document.getElementById("durationInput").value, 10) || 10));
+      beginExam(packKey, mins);
+    }
+
+    function createGroupRoom() {
+      currentMode = "group";
+      currentRoomCode = generateRoomCode();
+      currentPlayerName = document.getElementById("playerNameInput").value.trim() || "Kurucu";
+      const packKey = document.getElementById("examPackSelect").value;
+      const mins = Math.max(1, Math.min(180, parseInt(document.getElementById("durationInput").value, 10) || 10));
+
+      // Oda bilgisini localStorage'a kaydet (Supabase eklenirse buradan senkronize edilir)
+      const roomMeta = { code: currentRoomCode, packKey, mins, createdAt: Date.now(), results: [] };
+      try {
+        localStorage.setItem("sv_room_" + currentRoomCode, JSON.stringify(roomMeta));
+      } catch {}
+
+      beginExam(packKey, mins);
+    }
+
+    function joinGroupRoom() {
+      const code = document.getElementById("joinRoomCodeInput").value.trim().toUpperCase();
+      if (!code || !code.startsWith("SV-")) {
+        alert("Lütfen geçerli bir oda kodu gir (ör: SV-4821).");
+        return;
+      }
+      currentMode = "group";
+      currentRoomCode = code;
+      currentPlayerName = document.getElementById("playerNameInput").value.trim() || "Katılımcı";
+
+      let packKey = document.getElementById("examPackSelect").value;
+      let mins = Math.max(1, Math.min(180, parseInt(document.getElementById("durationInput").value, 10) || 10));
+
+      try {
+        const saved = localStorage.getItem("sv_room_" + code);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          packKey = parsed.packKey || packKey;
+          mins = parsed.mins || mins;
+        }
+      } catch {}
+
+      beginExam(packKey, mins);
+    }
+
+    function beginExam(packKey, mins) {
+      currentQuestions = examBanks[packKey] || examBanks["genel-kpss"];
+      userAnswers = {};
+      remainingSeconds = mins * 60;
+
+      document.getElementById("roomLobby").classList.add("hidden");
+      document.getElementById("roomResult").classList.add("hidden");
+      document.getElementById("roomActive").classList.remove("hidden");
+
+      const badge = document.getElementById("activeModeBadge");
+      const codeEl = document.getElementById("activeRoomCodeDisplay");
+      const copyBtn = document.getElementById("copyRoomLinkBtn");
+
+      if (currentMode === "group" && currentRoomCode) {
+        badge.textContent = "Arkadaş Grubu Modu";
+        codeEl.textContent = currentRoomCode;
+        codeEl.classList.remove("hidden");
+        copyBtn.classList.remove("hidden");
+      } else {
+        badge.textContent = "Bireysel Mod";
+        codeEl.classList.add("hidden");
+        copyBtn.classList.add("hidden");
+      }
+
+      renderExamQuestions();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyRoomInfo() {
+      if (!currentRoomCode) return;
+      navigator.clipboard?.writeText(currentRoomCode);
+      alert("Oda kodu kopyalandı: " + currentRoomCode);
+    }
+
+    function renderExamQuestions() {
+      const container = document.getElementById("examQuestionsContainer");
+      const letters = ["A", "B", "C", "D", "E"];
+      container.innerHTML = currentQuestions.map((item, idx) => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+            <p class="text-sm sm:text-base font-semibold text-slate-900">${item.q}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
+            ${item.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm transition">
+                <input type="radio" name="q_${idx}" value="${oIdx}" onchange="userAnswers[${idx}] = ${oIdx}" class="accent-indigo-700" />
+                <span><strong class="text-slate-700 mr-1">${letters[oIdx]})</strong> ${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert("Süreniz doldu! Sınavınız otomatik olarak tamamlandı.");
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const s = Math.max(0, remainingSeconds) % 60;
+      document.getElementById("examTimer").textContent =
+        String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function finishExam() {
+      clearInterval(timerInterval);
+      let correct = 0, wrong = 0, blank = 0;
+
+      currentQuestions.forEach((item, idx) => {
+        if (userAnswers[idx] === undefined) {
+          blank++;
+        } else if (userAnswers[idx] === item.answer) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+
+      const net = (correct - wrong * 0.25).toFixed(2);
+
+      document.getElementById("roomActive").classList.add("hidden");
+      document.getElementById("roomResult").classList.remove("hidden");
+
+      document.getElementById("resCorrect").textContent = correct;
+      document.getElementById("resWrong").textContent = wrong;
+      document.getElementById("resBlank").textContent = blank;
+      document.getElementById("resNet").textContent = net;
+      document.getElementById("resultSummaryText").textContent =
+        `${currentPlayerName} • Toplam ${currentQuestions.length} soru üzerinden sonucun aşağıdadır.`;
+
+      // Grup modu sıralama tablosu
+      const lbBox = document.getElementById("groupLeaderboardBox");
+      if (currentMode === "group" && currentRoomCode) {
+        lbBox.classList.remove("hidden");
+        document.getElementById("leaderboardRoomCode").textContent = currentRoomCode;
+        let roomData = { code: currentRoomCode, results: [] };
+        try {
+          const saved = localStorage.getItem("sv_room_" + currentRoomCode);
+          if (saved) roomData = JSON.parse(saved);
+        } catch {}
+        roomData.results = roomData.results || [];
+        roomData.results.push({ name: currentPlayerName, correct, wrong, blank, net: parseFloat(net) });
+        roomData.results.sort((a, b) => b.net - a.net);
+        try {
+          localStorage.setItem("sv_room_" + currentRoomCode, JSON.stringify(roomData));
+        } catch {}
+
+        document.getElementById("leaderboardList").innerHTML = roomData.results.map((r, i) => `
+          <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200">
+            <span class="font-semibold text-slate-800">${i + 1}. ${r.name}</span>
+            <span class="text-xs text-slate-600">${r.correct}D / ${r.wrong}Y / ${r.blank}B • <strong class="text-indigo-700">${r.net} Net</strong></span>
+          </div>
+        `).join("");
+      } else {
+        lbBox.classList.add("hidden");
+      }
+
+      // Çözüm incelemesi
+      const letters = ["A", "B", "C", "D", "E"];
+      document.getElementById("reviewContainer").innerHTML = currentQuestions.map((item, idx) => {
+        const picked = userAnswers[idx];
+        const isCorrect = picked === item.answer;
+        const isBlank = picked === undefined;
+        const badgeColor = isBlank ? "bg-slate-200 text-slate-700" : isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800";
+        const badgeText = isBlank ? "Boş" : isCorrect ? "Doğru" : "Yanlış";
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500">Soru ${idx + 1}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeColor}">${badgeText}</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-900">${item.q}</p>
+            <p class="text-xs text-slate-600">Doğru Cevap: <strong>${letters[item.answer]}) ${item.options[item.answer]}</strong></p>
+            <p class="text-xs text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-100">${item.explain}</p>
+          </div>
+        `;
+      }).join("");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetToLobby() {
+      clearInterval(timerInterval);
+      document.getElementById("roomActive").classList.add("hidden");
+      document.getElementById("roomResult").classList.add("hidden");
+      document.getElementById("roomLobby").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // BLOG VE SORU-CEVAP VERİLERİ
+    // =========================================================================
     const blogPosts = [
       {
         id: "deneme-analizi",
@@ -268,7 +740,6 @@
       }
     ];
 
-    // Adresin sonuna #admin eklersen kendi cihazında cevap kutusunu görebilirsin.
     function isAdminMode() {
       return window.location.hash === "#admin";
     }
@@ -379,21 +850,29 @@
 
     function switchTab(tab) {
       const productsSec = document.getElementById("productsSection");
+      const roomSec = document.getElementById("roomSection");
       const blogSec = document.getElementById("blogSection");
       const qaSec = document.getElementById("qaSection");
+
       const btnProd = document.getElementById("tabBtnProducts");
+      const btnRoom = document.getElementById("tabBtnRoom");
       const btnBlog = document.getElementById("tabBtnBlog");
       const btnQa = document.getElementById("tabBtnQa");
 
       productsSec.classList.add("hidden");
+      roomSec.classList.add("hidden");
       blogSec.classList.add("hidden");
       qaSec.classList.add("hidden");
 
       btnProd.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+      btnRoom.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition";
       btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
       btnQa.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
 
-      if (tab === "blog") {
+      if (tab === "room") {
+        roomSec.classList.remove("hidden");
+        btnRoom.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-emerald-600 text-white transition";
+      } else if (tab === "blog") {
         blogSec.classList.remove("hidden");
         btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
         renderBlog();
