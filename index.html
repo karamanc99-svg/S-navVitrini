@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SınavVitrini – Dijital Deneme Setleri, Sınav Odası ve Rehber</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Tarayıcıda PDF okumak için PDF.js kütüphanesi -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
@@ -62,13 +61,13 @@
     <!-- 2. BÖLÜM: ZAMAN AYARLI BİREYSEL & GRUP SINAV ODASI -->
     <div id="roomSection" class="hidden space-y-6">
 
-      <!-- YÖNETİCİ PANELİ: PDF'DEN VE METİNDEN HAZIR DENEME YÜKLEME (Sadece #adminck modunda görünür) -->
+      <!-- YÖNETİCİ PANELİ: TEK TIKLA PDF -> ŞIKLANABİLİR SINAV (#adminck) -->
       <section id="adminExamPanel" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900 mb-1">Yönetici Modu (#adminck)</span>
-            <h2 class="text-xl font-extrabold text-slate-900">PDF & Hazır Deneme Yükleme Paneli (5 Şıklı)</h2>
-            <p class="text-xs text-slate-600">Deneme PDF'ini seçip okut veya metni doğrudan yapıştır; sistem otomatik olarak şıklanabilir 5 şıklı denemeye çevirsin.</p>
+            <h2 class="text-xl font-extrabold text-slate-900">Tek Tıkla PDF Yükle → Otomatik 5 Şıklı Sınav Yap</h2>
+            <p class="text-xs text-slate-600">PDF dosyanı seçmen yeterli. Sistem tüm soruları, şıkları (A–E) ve varsa cevapları otomatik ayırıp doğrudan Sınav Odası'na ekler.</p>
           </div>
           <button onclick="exportBanksCode()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
             Kod Olarak Kopyala (Kalıcı Yap)
@@ -76,60 +75,24 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- SOL: PDF Yükle + Metni Otomatik Ayır -->
-          <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-900">A) PDF'den Yükle veya Toplu Metin Yapıştır</h3>
+          <!-- SOL: TEK TIK PDF YÜKLEME -->
+          <div class="bg-white p-5 rounded-xl border border-indigo-200 space-y-4">
+            <h3 class="text-sm font-bold text-indigo-900">1. PDF Dosyasını Seç (Anında Dönüştürülür)</h3>
+            <input type="text" id="bulkPackTitleInput" placeholder="Deneme Adı (boş bırakırsan PDF adı kullanılır)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
 
-            <!-- PDF Yükleme Kutusu -->
-            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
-              <label class="block text-xs font-bold text-indigo-900">1. PDF Dosyası Seç (Otomatik Metin Çıkar)</label>
-              <input type="file" id="pdfFileInput" accept="application/pdf" class="block w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-700 file:text-white hover:file:bg-indigo-800" />
-              <button onclick="extractTextFromPdf()" id="extractPdfBtn" class="w-full py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
-                PDF'i Oku ve Aşağıdaki Kutuya Aktar
-              </button>
-              <p id="pdfStatusText" class="text-[11px] text-indigo-700 hidden"></p>
-            </div>
+            <label for="pdfFileInput" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-indigo-300 rounded-2xl cursor-pointer bg-indigo-50/70 hover:bg-indigo-100/70 transition p-4 text-center">
+              <span class="text-sm font-bold text-indigo-800">PDF Seçmek İçin Tıkla</span>
+              <span class="text-xs text-indigo-600 mt-1">Seçtiğin anda otomatik okunur ve 5 şıklı teste dönüşür</span>
+              <input type="file" id="pdfFileInput" accept="application/pdf" class="hidden" onchange="autoConvertPdfToExam(this.files[0])" />
+            </label>
 
-            <input type="text" id="bulkPackTitleInput" placeholder="Deneme Başlığı (Örn: KPSS 2026 Genel Deneme 1)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-            <textarea id="bulkQuestionsInput" rows="10" placeholder="PDF'i okuttuğunda metin buraya gelir (istersen düzenleyebilirsin).&#10;&#10;1. Soru metni...&#10;A) Şık 1&#10;B) Şık 2&#10;C) Şık 3&#10;D) Şık 4&#10;E) Şık 5&#10;Cevap: B&#10;Çözüm: Kısa açıklama..." class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl"></textarea>
-            <button onclick="importBulkExam()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
-              Hazır Denemeyi Şıklanabilir Olarak Ekle
-            </button>
-            <p class="text-[11px] text-slate-500">
-              Not: Taranmış resim PDF'leri yerine metin tabanlı PDF'lerde en iyi sonucu verir. Gerekirse aktarım sonrası metin kutusunda <strong>Cevap: B</strong> gibi satırları kontrol edebilirsin.
-            </p>
+            <div id="pdfStatusBox" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
           </div>
 
-          <!-- SAĞ: Mevcut Denemeler & Tek Soru Ekleme -->
-          <div class="space-y-4">
-            <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-2">
-              <h3 class="text-sm font-bold text-slate-900">B) Yüklü Denemeler</h3>
-              <div id="adminPackList" class="space-y-2 max-h-40 overflow-y-auto text-xs"></div>
-            </div>
-
-            <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-3">
-              <h3 class="text-sm font-bold text-slate-900">C) Mevcut Denemeye Tek Soru Ekle (5 Şıklı)</h3>
-              <select id="adminTargetPackSelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"></select>
-              <textarea id="newQText" rows="2" placeholder="Soru metni..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                <input type="text" id="newOptA" placeholder="A şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-                <input type="text" id="newOptB" placeholder="B şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-                <input type="text" id="newOptC" placeholder="C şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-                <input type="text" id="newOptD" placeholder="D şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-                <input type="text" id="newOptE" placeholder="E şıkkı" class="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-                <select id="newQCorrect" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
-                  <option value="0">Doğru: A</option>
-                  <option value="1">Doğru: B</option>
-                  <option value="2">Doğru: C</option>
-                  <option value="3">Doğru: D</option>
-                  <option value="4">Doğru: E</option>
-                </select>
-              </div>
-              <input type="text" id="newQExplain" placeholder="Kısa çözüm açıklaması (isteğe bağlı)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-              <button onclick="addQuestionToPack()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
-                Soruyu Ekle
-              </button>
-            </div>
+          <!-- SAĞ: YÜKLÜ DENEMELER LİSTESİ -->
+          <div class="bg-white p-5 rounded-xl border border-amber-200 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">2. Yüklü Denemeler (Kullanıcıların Gördüğü Liste)</h3>
+            <div id="adminPackList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
           </div>
         </div>
       </section>
@@ -372,33 +335,32 @@
   </div>
 
   <script>
-    // PDF.js worker ayarı
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // PDF dosyasından metin çıkaran fonksiyon
-    async function extractTextFromPdf() {
-      const fileInput = document.getElementById("pdfFileInput");
-      const statusEl = document.getElementById("pdfStatusText");
-      const btn = document.getElementById("extractPdfBtn");
-      const targetTextarea = document.getElementById("bulkQuestionsInput");
+    function showPdfStatus(msg, isError = false) {
+      const box = document.getElementById("pdfStatusBox");
+      if (!box) return;
+      box.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200", "bg-indigo-50", "text-indigo-800", "border-indigo-200");
+      box.classList.add("border");
+      if (isError) {
+        box.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+      } else if (msg.includes("Eklendi!")) {
+        box.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+      } else {
+        box.classList.add("bg-indigo-50", "text-indigo-800", "border-indigo-200");
+      }
+      box.textContent = msg;
+    }
+
+    // TEK TIKLA: PDF -> Otomatik Soru & 5 Şık -> Doğrudan Sınav Odası'na Ekle
+    async function autoConvertPdfToExam(file) {
+      if (!file) return;
       const titleInput = document.getElementById("bulkPackTitleInput");
+      const title = titleInput.value.trim() || file.name.replace(/\.pdf$/i, "");
 
-      if (!fileInput.files || !fileInput.files[0]) {
-        alert("Lütfen önce bir PDF dosyası seç.");
-        return;
-      }
-
-      const file = fileInput.files[0];
-      if (!titleInput.value.trim()) {
-        titleInput.value = file.name.replace(/\.pdf$/i, "");
-      }
-
-      btn.disabled = true;
-      btn.textContent = "PDF okunuyor...";
-      statusEl.classList.remove("hidden");
-      statusEl.textContent = "Sayfalar taranıyor, lütfen bekle...";
+      showPdfStatus("PDF okunuyor ve şıklanabilir sorulara çevriliyor...");
 
       try {
         const arrayBuffer = await file.arrayBuffer();
@@ -421,25 +383,73 @@
             pageText += item.str;
             lastY = currentY;
           }
-          fullText += pageText.trim() + "\n\n";
-          statusEl.textContent = `Sayfa ${pageNum} / ${pdf.numPages} okundu...`;
+          fullText += pageText.trim() + "\n";
         }
 
-        targetTextarea.value = fullText.trim();
-        statusEl.textContent = `Tamamlandı! Toplam ${pdf.numPages} sayfa metin olarak aktarıldı. Şimdi aşağıdaki yeşil butona basarak şıklanabilir denemeye çevirebilirsin.`;
+        // Yan yana duran A) ... B) ... C) ... D) ... E) ... şıklarını da ayrı satırlara böl
+        let normalized = fullText
+          .replace(/\s+([A-E]\s*[\)\.\-]\s+)/g, "\n$1")
+          .replace(/\s+((?:Doğru\s*)?Cevap\s*[:\-])/gi, "\n$1")
+          .replace(/\s+(Çözüm\s*[:\-])/gi, "\n$1");
+
+        const lines = normalized.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsedQuestions = [];
+        const letterMap = { A: 0, B: 1, C: 2, D: 3, E: 4 };
+        let current = null;
+
+        function pushCurrent() {
+          if (current && current.q && current.options.filter(Boolean).length >= 2) {
+            while (current.options.length < 5) current.options.push("-");
+            parsedQuestions.push({
+              q: current.q.trim(),
+              options: current.options.slice(0, 5),
+              answer: current.answer !== null ? current.answer : 0,
+              explain: current.explain.trim() || "Açıklama PDF'ten otomatik alınmadı."
+            });
+          }
+        }
+
+        for (const line of lines) {
+          const qMatch = line.match(/^(?:Soru\s*)?(\d+)\s*[\.\)\-:]\s*(.+)$/i);
+          const optMatch = line.match(/^([A-Ea-e])\s*[\)\.\-]\s*(.+)$/);
+          const ansMatch = line.match(/^(?:Doğru\s*)?Cevap\s*[:\-]\s*([A-Ea-e])/i);
+          const expMatch = line.match(/^Çözüm\s*[:\-]\s*(.+)$/i);
+
+          if (ansMatch && current) {
+            current.answer = letterMap[ansMatch[1].toUpperCase()];
+          } else if (expMatch && current) {
+            current.explain = expMatch[1];
+          } else if (optMatch && current) {
+            current.options[letterMap[optMatch[1].toUpperCase()]] = optMatch[2];
+          } else if (qMatch) {
+            pushCurrent();
+            current = { q: qMatch[2], options: [], answer: null, explain: "" };
+          } else if (current) {
+            if (current.options.length === 0) current.q += " " + line;
+            else current.explain += (current.explain ? " " : "") + line;
+          }
+        }
+        pushCurrent();
+
+        if (!parsedQuestions.length) {
+          showPdfStatus("Bu PDF'ten şıklı soru ayrıştırılamadı (taranmış resim PDF olabilir veya soru numaraları farklıdır).", true);
+          return;
+        }
+
+        const packs = getExamPacks();
+        packs.unshift({ id: "pack-" + Date.now(), title, questions: parsedQuestions });
+        saveExamPacks(packs);
+
+        titleInput.value = "";
+        document.getElementById("pdfFileInput").value = "";
+        refreshExamDropdowns();
+        showPdfStatus(`Eklendi! "${title}" — Toplam ${parsedQuestions.length} soru şıklanabilir olarak Sınav Odası'na eklendi.`);
       } catch (err) {
         console.error(err);
-        statusEl.textContent = "PDF okunurken bir hata oluştu. Dosyanın şifresiz ve metin tabanlı olduğundan emin ol.";
-        alert("PDF okunamadı. Taranmış resim PDF'i olabilir veya dosya bozuk olabilir.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "PDF'i Oku ve Aşağıdaki Kutuya Aktar";
+        showPdfStatus("PDF okunurken hata oluştu. Şifresiz ve metin tabanlı bir PDF seçtiğinden emin ol.", true);
       }
     }
 
-    // =========================================================================
-    // Shopier ürün linklerini aşağıdaki "defaultLink" alanlarına yazabilirsin.
-    // =========================================================================
     const products = [
       {
         id: "kpss-lisans-5",
@@ -515,9 +525,6 @@
       }
     ];
 
-    // =========================================================================
-    // VARSAYILAN DENEME HAVUZU (Güncel 5 Şıklı ÖSYM Formatı)
-    // =========================================================================
     const defaultExamPacks = [
       {
         id: "genel-kpss",
@@ -554,60 +561,6 @@
             explain: "Anayasa'nın 7. maddesine göre yasama yetkisi Türk Milleti adına TBMM'nindir."
           }
         ]
-      },
-      {
-        id: "tyt-karma",
-        title: "TYT Karma (Türkçe - Matematik - Sosyal)",
-        questions: [
-          {
-            q: "Bir sayının 3 katının 6 eksiği 24 ise bu sayı kaçtır?",
-            options: ["8", "10", "12", "14", "16"],
-            answer: 1,
-            explain: "3x - 6 = 24 → 3x = 30 → x = 10'dur."
-          },
-          {
-            q: "Sanatçı, eserini oluştururken yalnızca kendi iç dünyasını değil, yaşadığı toplumun sessiz çığlıklarını da tuvale yansıtır. Bu cümleden kesin olarak çıkarılabilecek yargı hangisidir?",
-            options: ["Sanat eserleri yalnızca toplumsal sorunları anlatır.", "Sanatçı hem bireysel hem toplumsal unsurları eserine taşır.", "Toplum sanatçıdan bağımsızdır.", "Sanatçının iç dünyası eserine yansımaz.", "Sanat sadece estetik kaygı taşır."],
-            answer: 1,
-            explain: "'Yalnızca kendi iç dünyasını değil, toplumun çığlıklarını da' ifadesi her iki unsurun birlikte yer aldığını gösterir."
-          },
-          {
-            q: "Bir malın fiyatına %20 zam yapıldıktan sonra yeni fiyat üzerinden %20 indirim yapılırsa malın fiyatı ilk duruma göre nasıl değişir?",
-            options: ["Değişmez", "%4 artar", "%4 azalır", "%2 azalır", "%2 artar"],
-            answer: 2,
-            explain: "100 TL → %20 zamla 120 TL → %20 indirimle 96 TL olur (%4 azalır)."
-          },
-          {
-            q: "Aşağıdakilerden hangisi İlk Çağ uygarlıklarından Sümerlere ait bir özelliktir?",
-            options: ["Yazıyı icat etmeleri", "Parayı bulmaları", "Alfabeyi geliştirmeleri", "Demiri ilk kez işlemeleri", "Kâğıdı icat etmeleri"],
-            answer: 0,
-            explain: "Çivi yazısını icat eden uygarlık Sümerlerdir."
-          }
-        ]
-      },
-      {
-        id: "tarih-vatandaslik",
-        title: "KPSS Tarih & Vatandaşlık Hızlı Test",
-        questions: [
-          {
-            q: "Amasya Genelgesi'nde yer alan 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddesi aşağıdakilerden hangisinin göstergesidir?",
-            options: ["Saltanatın güçlendirildiğinin", "Ulusal egemenliğe dayalı yeni bir düzenin amaçlandığının", "Manda yönetiminin kabul edildiğinin", "Osmanlı Mebusan Meclisi'nin açıldığının", "Temsil Heyeti'nin görevinin sona erdiğinin"],
-            answer: 1,
-            explain: "Milletin azim ve kararı vurgusu doğrudan ulusal egemenlik ilkesini gösterir."
-          },
-          {
-            q: "Osmanlı Devleti'nde toprak gelirlerinin askeri hizmet karşılığı devlet görevlilerine bırakıldığı sistem hangisidir?",
-            options: ["Tımar Sistemi", "İltizam Sistemi", "Malikane Sistemi", "Lonca Sistemi", "Devşirme Sistemi"],
-            answer: 0,
-            explain: "Tımar sistemi ile hem üretim devamlılığı hem de asker yetiştirilmesi sağlanmıştır."
-          },
-          {
-            q: "1982 Anayasası'na göre Türkiye'nin yönetim şekli hangisidir?",
-            options: ["Meşrutiyet", "Cumhuriyet", "Konfederasyon", "Oligarşi", "Teokrasi"],
-            answer: 1,
-            explain: "Anayasa'nın 1. maddesine göre Türkiye Devleti bir Cumhuriyettir."
-          }
-        ]
       }
     ];
 
@@ -628,21 +581,12 @@
     function refreshExamDropdowns() {
       const packs = getExamPacks();
       const userSelect = document.getElementById("examPackSelect");
-      const adminSelect = document.getElementById("adminTargetPackSelect");
       const packListEl = document.getElementById("adminPackList");
 
       if (userSelect) {
         userSelect.innerHTML = packs.map(p =>
           `<option value="${p.id}">${p.title} (${p.questions.length} Soru)</option>`
         ).join("");
-      }
-
-      if (adminSelect) {
-        const prev = adminSelect.value;
-        adminSelect.innerHTML = packs.map(p =>
-          `<option value="${p.id}">${p.title} (${p.questions.length} Soru)</option>`
-        ).join("");
-        if (prev && packs.some(p => p.id === prev)) adminSelect.value = prev;
       }
 
       if (packListEl) {
@@ -655,129 +599,18 @@
       }
     }
 
-    // Hazır metni veya PDF'den çıkarılan metni otomatik 5 şıklı sorulara dönüştüren fonksiyon
-    function importBulkExam() {
-      const title = document.getElementById("bulkPackTitleInput").value.trim();
-      const rawText = document.getElementById("bulkQuestionsInput").value.trim();
-
-      if (!title) {
-        alert("Lütfen deneme için bir başlık yaz.");
-        return;
-      }
-      if (!rawText) {
-        alert("Lütfen önce PDF okut veya hazır deneme metnini kutuya yapıştır.");
-        return;
-      }
-
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-      const parsedQuestions = [];
-      let current = null;
-      const letterMap = { A: 0, B: 1, C: 2, D: 3, E: 4 };
-
-      function pushCurrent() {
-        if (current && current.q && current.options.length >= 2) {
-          parsedQuestions.push({
-            q: current.q.trim(),
-            options: current.options,
-            answer: current.answer !== null ? current.answer : 0,
-            explain: current.explain.trim() || "Açıklama eklenmemiş."
-          });
-        }
-      }
-
-      for (const line of lines) {
-        const qMatch = line.match(/^(?:Soru\s*)?\d+\s*[\.\)\-:]\s*(.+)$/i);
-        const optMatch = line.match(/^([A-Ea-e])\s*[\)\.\-]\s*(.+)$/);
-        const ansMatch = line.match(/^(?:Doğru\s*)?Cevap\s*[:\-]\s*([A-Ea-e])/i);
-        const expMatch = line.match(/^Çözüm\s*[:\-]\s*(.+)$/i);
-
-        if (ansMatch && current) {
-          current.answer = letterMap[ansMatch[1].toUpperCase()];
-        } else if (expMatch && current) {
-          current.explain = expMatch[1];
-        } else if (optMatch && current) {
-          const idx = letterMap[optMatch[1].toUpperCase()];
-          current.options[idx] = optMatch[2];
-        } else if (qMatch) {
-          pushCurrent();
-          current = { q: qMatch[1], options: [], answer: null, explain: "" };
-        } else if (current) {
-          if (current.options.length === 0) {
-            current.q += " " + line;
-          } else {
-            current.explain += (current.explain ? " " : "") + line;
-          }
-        } else {
-          current = { q: line, options: [], answer: null, explain: "" };
-        }
-      }
-      pushCurrent();
-
-      if (!parsedQuestions.length) {
-        alert("Metinden soru ayrıştırılamadı. Lütfen '1. Soru', 'A) Şık', 'Cevap: B' formatında olduğundan emin ol.");
-        return;
-      }
-
-      const packs = getExamPacks();
-      const id = "pack-" + Date.now();
-      packs.unshift({ id, title, questions: parsedQuestions });
-      saveExamPacks(packs);
-
-      document.getElementById("bulkPackTitleInput").value = "";
-      document.getElementById("bulkQuestionsInput").value = "";
-      document.getElementById("pdfFileInput").value = "";
-      document.getElementById("pdfStatusText").classList.add("hidden");
-      refreshExamDropdowns();
-      alert(`"${title}" başarıyla eklendi! Toplam ${parsedQuestions.length} adet şıklanabilen soru yüklendi.`);
-    }
-
     function deleteExamPack(packId) {
-      if (!confirm("Bu denemeyi ve içindeki soruları silmek istediğine emin misin?")) return;
+      if (!confirm("Bu denemeyi silmek istediğine emin misin?")) return;
       const packs = getExamPacks().filter(p => p.id !== packId);
       saveExamPacks(packs);
       refreshExamDropdowns();
-    }
-
-    function addQuestionToPack() {
-      const packId = document.getElementById("adminTargetPackSelect").value;
-      const q = document.getElementById("newQText").value.trim();
-      const a = document.getElementById("newOptA").value.trim();
-      const b = document.getElementById("newOptB").value.trim();
-      const c = document.getElementById("newOptC").value.trim();
-      const d = document.getElementById("newOptD").value.trim();
-      const e = document.getElementById("newOptE").value.trim();
-      const answer = parseInt(document.getElementById("newQCorrect").value, 10);
-      const explain = document.getElementById("newQExplain").value.trim() || "Açıklama eklenmemiş.";
-
-      if (!q || !a || !b || !c || !d || !e) {
-        alert("Lütfen soru metnini ve A, B, C, D, E şıklarının tamamını doldur.");
-        return;
-      }
-
-      const packs = getExamPacks();
-      const pack = packs.find(p => p.id === packId);
-      if (!pack) return;
-
-      pack.questions.push({ q, options: [a, b, c, d, e], answer, explain });
-      saveExamPacks(packs);
-
-      document.getElementById("newQText").value = "";
-      document.getElementById("newOptA").value = "";
-      document.getElementById("newOptB").value = "";
-      document.getElementById("newOptC").value = "";
-      document.getElementById("newOptD").value = "";
-      document.getElementById("newOptE").value = "";
-      document.getElementById("newQExplain").value = "";
-
-      refreshExamDropdowns();
-      alert("5 şıklı soru eklendi! (Toplam " + pack.questions.length + " soru)");
     }
 
     function exportBanksCode() {
       const packs = getExamPacks();
       const code = "const defaultExamPacks = " + JSON.stringify(packs, null, 2) + ";";
       navigator.clipboard?.writeText(code);
-      alert("Tüm deneme ve soruların kodu panoya kopyalandı! index.html içindeki defaultExamPacks kısmına yapıştırıp Commit yaparsan herkeste kalıcı görünür.");
+      alert("Kod panoya kopyalandı! index.html içindeki defaultExamPacks kısmına yapıştırıp Commit yaparsan herkeste kalıcı görünür.");
     }
 
     let currentQuestions = [];
@@ -789,8 +622,7 @@
     let currentPlayerName = "Öğrenci";
 
     function generateRoomCode() {
-      const num = Math.floor(1000 + Math.random() * 9000);
-      return "SV-" + num;
+      return "SV-" + Math.floor(1000 + Math.random() * 9000);
     }
 
     function startSoloExam() {
@@ -808,12 +640,9 @@
       currentPlayerName = document.getElementById("playerNameInput").value.trim() || "Kurucu";
       const packId = document.getElementById("examPackSelect").value;
       const mins = Math.max(1, Math.min(180, parseInt(document.getElementById("durationInput").value, 10) || 10));
-
-      const roomMeta = { code: currentRoomCode, packId, mins, createdAt: Date.now(), results: [] };
       try {
-        localStorage.setItem("sv_room_" + currentRoomCode, JSON.stringify(roomMeta));
+        localStorage.setItem("sv_room_" + currentRoomCode, JSON.stringify({ code: currentRoomCode, packId, mins, results: [] }));
       } catch {}
-
       beginExam(packId, mins);
     }
 
@@ -826,10 +655,8 @@
       currentMode = "group";
       currentRoomCode = code;
       currentPlayerName = document.getElementById("playerNameInput").value.trim() || "Katılımcı";
-
       let packId = document.getElementById("examPackSelect").value;
       let mins = Math.max(1, Math.min(180, parseInt(document.getElementById("durationInput").value, 10) || 10));
-
       try {
         const saved = localStorage.getItem("sv_room_" + code);
         if (saved) {
@@ -838,7 +665,6 @@
           mins = parsed.mins || mins;
         }
       } catch {}
-
       beginExam(packId, mins);
     }
 
@@ -846,7 +672,7 @@
       const packs = getExamPacks();
       const pack = packs.find(p => p.id === packId) || packs[0];
       if (!pack || !pack.questions.length) {
-        alert("Bu denemede henüz soru yok. Önce #adminck panelinden deneme yükle.");
+        alert("Bu denemede henüz soru yok. #adminck panelinden PDF yükle.");
         return;
       }
       currentQuestions = pack.questions;
@@ -930,13 +756,9 @@
       let correct = 0, wrong = 0, blank = 0;
 
       currentQuestions.forEach((item, idx) => {
-        if (userAnswers[idx] === undefined) {
-          blank++;
-        } else if (userAnswers[idx] === item.answer) {
-          correct++;
-        } else {
-          wrong++;
-        }
+        if (userAnswers[idx] === undefined) blank++;
+        else if (userAnswers[idx] === item.answer) correct++;
+        else wrong++;
       });
 
       const net = (correct - wrong * 0.25).toFixed(2);
@@ -1018,8 +840,7 @@
           "<p>Birçok aday deneme sınavını bitirip netini saydıktan sonra defteri kapatır. Oysa asıl gelişim deneme bittikten sonraki ilk 30 dakikada başlar.</p>",
           "<p><strong>1. Bilgisizlik mi, dikkatsizlik mi?</strong> Yanlış yaptığın soruyu ikiye ayır: Konuyu hiç bilmediğin için mi kaçtı, yoksa soruyu hızlı okuduğun için mi?</p>",
           "<p><strong>2. Boş bıraktığın soruları çöz:</strong> Süre yetmediği için boş kalan soruları süre tutmadan tekrar çöz; çoğu zaman yapabildiğini göreceksin.</p>",
-          "<p><strong>3. Tekrar listesi çıkar:</strong> Aynı konudan iki denemede üst üste yanlış çıkıyorsa o konuya kısa bir tekrar bloğu ayır.</p>",
-          "<p>Kendi hızını ve eksik konularını ölçmek için düzenli çözümlü deneme setleriyle pratik yapabilirsin.</p>"
+          "<p><strong>3. Tekrar listesi çıkar:</strong> Aynı konudan iki denemede üst üste yanlış çıkıyorsa o konuya kısa bir tekrar bloğu ayır.</p>"
         ]
       },
       {
@@ -1029,10 +850,9 @@
         title: "Sınavda Zaman Yönetimi: Takıldığın Soruda Nasıl Davranmalısın?",
         summary: "Tek bir soruda dakikalar kaybetmek diğer kolay soruların süresini yer. Sınav anı için net bir kural koy.",
         body: [
-          "<p>Sınavda en sık yapılan hata, çözemediğin bir soruya inatla tutunmaktır. Bir soruda 1–1,5 dakikayı geçtiğinde zihin yorulmaya ve panik başlamaya başlar.</p>",
-          "<p><strong>Tur tekniği uygula:</strong> İlk turda emin olduğun ve hızlı ilerleyen soruları çöz. Uzun görünen veya kararsız kaldığın soruyu işaretleyip geç.</p>",
-          "<p><strong>İkinci turda geri dön:</strong> Kalan sürede işaretlediğin sorulara döndüğünde kafan daha rahat olur ve zaman baskısı azalır.</p>",
-          "<p>Bu düzeni sınava girmeden önce evdeki denemelerde denemek, sınav günü heyecanını büyük ölçüde azaltır.</p>"
+          "<p>Sınavda en sık yapılan hata, çözemediğin bir soruya inatla tutunmaktır. Bir soruda 1–1,5 dakikayı geçtiğinde zihin yorulmaya başlar.</p>",
+          "<p><strong>Tur tekniği uygula:</strong> İlk turda emin olduğun soruları çöz. Uzun görünen veya kararsız kaldığın soruyu işaretleyip geç.</p>",
+          "<p><strong>İkinci turda geri dön:</strong> Kalan sürede işaretlediğin sorulara döndüğünde kafan daha rahat olur ve zaman baskısı azalır.</p>"
         ]
       }
     ];
@@ -1054,11 +874,8 @@
     function updateAdminVisibility() {
       const panel = document.getElementById("adminExamPanel");
       if (panel) {
-        if (isAdminMode()) {
-          panel.classList.remove("hidden");
-        } else {
-          panel.classList.add("hidden");
-        }
+        if (isAdminMode()) panel.classList.remove("hidden");
+        else panel.classList.add("hidden");
       }
     }
 
@@ -1088,22 +905,13 @@
       const name = document.getElementById("studentNameInput").value.trim() || "Öğrenci";
       const exam = document.getElementById("studentExamInput").value;
       const question = document.getElementById("studentQuestionInput").value.trim();
-
       if (!question) {
         alert("Lütfen önce soruyu yaz.");
         return;
       }
-
       const list = getQuestions();
-      list.unshift({
-        id: "q-" + Date.now(),
-        name,
-        exam,
-        question,
-        answer: ""
-      });
+      list.unshift({ id: "q-" + Date.now(), name, exam, question, answer: "" });
       saveQuestions(list);
-
       document.getElementById("studentQuestionInput").value = "";
       renderQuestions();
       alert("Sorun kaydedildi.");
@@ -1113,11 +921,10 @@
       if (!isAdminMode()) return;
       const input = document.getElementById("answer-input-" + id);
       if (!input) return;
-      const answerText = input.value.trim();
       const list = getQuestions();
       const item = list.find(q => q.id === id);
       if (!item) return;
-      item.answer = answerText;
+      item.answer = input.value.trim();
       saveQuestions(list);
       renderQuestions();
     }
@@ -1126,12 +933,10 @@
       const container = document.getElementById("qaList");
       const list = getQuestions();
       const admin = isAdminMode();
-
       if (!list.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">Henüz soru eklenmemiş. İlk soruyu yukarıdaki kutudan yazabilirsin.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">Henüz soru eklenmemiş.</div>`;
         return;
       }
-
       container.innerHTML = list.map(q => `
         <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1142,28 +947,10 @@
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">Öğrenci Sorusu</p>
             <p class="text-base font-bold text-slate-900">${q.question}</p>
           </div>
-
           <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3">
             <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Cevap</p>
-            ${
-              q.answer
-                ? `<p class="text-sm text-slate-800 whitespace-pre-line">${q.answer}</p>`
-                : `<p class="text-xs text-slate-500 italic">Bu soru henüz yanıtlanmadı.</p>`
-            }
-            ${
-              admin
-                ? `
-                  <div class="pt-2 border-t border-emerald-200/70 space-y-2">
-                    <textarea id="answer-input-${q.id}" rows="2" placeholder="Bu sorunun cevabını buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${q.answer || ""}</textarea>
-                    <div class="flex justify-end">
-                      <button onclick="saveAnswerForQuestion('${q.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                        Cevabı Kaydet
-                      </button>
-                    </div>
-                  </div>
-                `
-                : ""
-            }
+            ${q.answer ? `<p class="text-sm text-slate-800 whitespace-pre-line">${q.answer}</p>` : `<p class="text-xs text-slate-500 italic">Bu soru henüz yanıtlanmadı.</p>`}
+            ${admin ? `<div class="pt-2 border-t border-emerald-200/70 space-y-2"><textarea id="answer-input-${q.id}" rows="2" placeholder="Cevabı buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${q.answer || ""}</textarea><div class="flex justify-end"><button onclick="saveAnswerForQuestion('${q.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Cevabı Kaydet</button></div></div>` : ""}
           </div>
         </article>
       `).join("");
@@ -1173,61 +960,46 @@
     let activeArticleCategory = "Tümü";
 
     function switchTab(tab) {
-      const productsSec = document.getElementById("productsSection");
-      const roomSec = document.getElementById("roomSection");
-      const blogSec = document.getElementById("blogSection");
-      const qaSec = document.getElementById("qaSection");
+      document.getElementById("productsSection").classList.add("hidden");
+      document.getElementById("roomSection").classList.add("hidden");
+      document.getElementById("blogSection").classList.add("hidden");
+      document.getElementById("qaSection").classList.add("hidden");
 
-      const btnProd = document.getElementById("tabBtnProducts");
-      const btnRoom = document.getElementById("tabBtnRoom");
-      const btnBlog = document.getElementById("tabBtnBlog");
-      const btnQa = document.getElementById("tabBtnQa");
-
-      productsSec.classList.add("hidden");
-      roomSec.classList.add("hidden");
-      blogSec.classList.add("hidden");
-      qaSec.classList.add("hidden");
-
-      btnProd.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
-      btnRoom.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition";
-      btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
-      btnQa.className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+      document.getElementById("tabBtnProducts").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+      document.getElementById("tabBtnRoom").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition";
+      document.getElementById("tabBtnBlog").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+      document.getElementById("tabBtnQa").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
 
       if (tab === "room") {
-        roomSec.classList.remove("hidden");
-        btnRoom.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-emerald-600 text-white transition";
+        document.getElementById("roomSection").classList.remove("hidden");
+        document.getElementById("tabBtnRoom").className = "px-4 py-2 text-sm font-semibold rounded-xl bg-emerald-600 text-white transition";
         updateAdminVisibility();
         refreshExamDropdowns();
       } else if (tab === "blog") {
-        blogSec.classList.remove("hidden");
-        btnBlog.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
+        document.getElementById("blogSection").classList.remove("hidden");
+        document.getElementById("tabBtnBlog").className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
         renderBlog();
       } else if (tab === "qa") {
-        qaSec.classList.remove("hidden");
-        btnQa.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
+        document.getElementById("qaSection").classList.remove("hidden");
+        document.getElementById("tabBtnQa").className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
         renderQuestions();
       } else {
-        productsSec.classList.remove("hidden");
-        btnProd.className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
+        document.getElementById("productsSection").classList.remove("hidden");
+        document.getElementById("tabBtnProducts").className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
         renderProducts();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function renderBlog() {
-      const grid = document.getElementById("blogGrid");
-      grid.innerHTML = blogPosts.map(post => `
+      document.getElementById("blogGrid").innerHTML = blogPosts.map(post => `
         <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3">${post.tag}</span>
             <h2 class="text-xl font-bold text-slate-900 mb-2">${post.title}</h2>
             <p class="text-sm text-slate-600 mb-6">${post.summary}</p>
           </div>
-          <div>
-            <button onclick="openArticleModal('${post.id}')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">
-              Yazıyı Oku
-            </button>
-          </div>
+          <button onclick="openArticleModal('${post.id}')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">Yazıyı Oku</button>
         </article>
       `).join("");
     }
@@ -1255,12 +1027,8 @@
     }
 
     function renderProducts() {
-      const grid = document.getElementById("productGrid");
-      const filtered = activeCategory === "Tümü"
-        ? products
-        : products.filter(p => p.category === activeCategory);
-
-      grid.innerHTML = filtered.map(p => `
+      const filtered = activeCategory === "Tümü" ? products : products.filter(p => p.category === activeCategory);
+      document.getElementById("productGrid").innerHTML = filtered.map(p => `
         <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 mb-3">${p.category}</span>
@@ -1273,12 +1041,8 @@
               <span class="text-2xl font-extrabold text-slate-900">${p.price}</span>
             </div>
             <div class="grid grid-cols-2 gap-3">
-              <button onclick="openSampleModal('${p.id}')" class="py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition">
-                Örnek İncele
-              </button>
-              <button onclick="buyProduct('${p.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-                Shopier ile Al
-              </button>
+              <button onclick="openSampleModal('${p.id}')" class="py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition">Örnek İncele</button>
+              <button onclick="buyProduct('${p.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Shopier ile Al</button>
             </div>
           </div>
         </article>
@@ -1288,11 +1052,9 @@
     function filterProducts(cat) {
       activeCategory = cat;
       document.querySelectorAll(".filter-btn").forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.className = "filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-indigo-700 text-white";
-        } else {
-          btn.className = "filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
-        }
+        btn.className = btn.dataset.cat === cat
+          ? "filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-indigo-700 text-white"
+          : "filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
       });
       renderProducts();
     }
