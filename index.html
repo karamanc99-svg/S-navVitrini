@@ -29,6 +29,9 @@
         <button onclick="switchTab('qa')" id="tabBtnQa" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition">
           Soru - Cevap
         </button>
+        <button onclick="switchTab('reviews')" id="tabBtnReviews" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition">
+          Yorumlar
+        </button>
         <button onclick="buyCoffee()" class="px-3.5 py-2 text-sm font-semibold rounded-xl border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 transition">
           ☕ Kahve Ismarla
         </button>
@@ -302,6 +305,60 @@
       <section id="qaList" class="space-y-4"></section>
     </div>
 
+    <!-- 5. BÖLÜM: ÖĞRENCİ YORUMLARI (YILDIZ + YORUM) -->
+    <div id="reviewsSection" class="hidden">
+      <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+              Öğrenci Yorumları ve Değerlendirmeler
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
+              Deneme setlerimiz ve canlı sınav odası hakkında puanını verip yorumunu paylaşabilirsin.
+            </p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 px-5 py-3 rounded-2xl text-center">
+            <p id="avgRatingText" class="text-2xl font-extrabold text-amber-900">5.0 ★</p>
+            <p id="totalReviewsText" class="text-xs font-semibold text-amber-700">2 yorum</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="reviewNameInput" placeholder="Adın veya rumuzun (isteğe bağlı)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" />
+            <select id="reviewExamInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+              <option value="Sınav Odası">Sınav Odası</option>
+              <option value="KPSS Lisans">KPSS Lisans</option>
+              <option value="KPSS Ön Lisans">KPSS Ön Lisans</option>
+              <option value="KPSS Ortaöğretim">KPSS Ortaöğretim</option>
+              <option value="TYT">TYT</option>
+            </select>
+
+            <!-- Tıklanabilir Yıldız Seçici -->
+            <div class="flex items-center justify-center sm:justify-start gap-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5" id="starPicker">
+              <span class="text-xs text-slate-500 mr-2 font-semibold">Puanın:</span>
+              <button type="button" onclick="setRating(1)" class="star-btn text-xl text-amber-400 transition">★</button>
+              <button type="button" onclick="setRating(2)" class="star-btn text-xl text-amber-400 transition">★</button>
+              <button type="button" onclick="setRating(3)" class="star-btn text-xl text-amber-400 transition">★</button>
+              <button type="button" onclick="setRating(4)" class="star-btn text-xl text-amber-400 transition">★</button>
+              <button type="button" onclick="setRating(5)" class="star-btn text-xl text-amber-400 transition">★</button>
+              <input type="hidden" id="reviewRatingInput" value="5" />
+            </div>
+          </div>
+
+          <textarea id="reviewCommentInput" rows="3" placeholder="Deneyimini veya önerini buraya yaz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"></textarea>
+
+          <div class="flex justify-end">
+            <button onclick="submitReview()" class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">
+              Puan ve Yorumu Gönder
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="reviewsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+    </div>
+
   </main>
 
   <!-- Kahve Ismarla Destek Şeridi -->
@@ -384,7 +441,6 @@
       if (!cleaned) return {};
 
       const keyMap = {};
-      // Format 1: 1-B 2-C 3.A 4)D 5:E
       const pairs = [...cleaned.matchAll(/(\d+)\s*[\-\.\)\:\s]\s*([A-E])/g)];
       if (pairs.length > 0) {
         pairs.forEach(m => {
@@ -394,7 +450,6 @@
         return keyMap;
       }
 
-      // Format 2: Sadece harfler (ör: BCADE veya B C A D E)
       const lettersOnly = cleaned.replace(/[^A-E]/g, "");
       for (let i = 0; i < lettersOnly.length; i++) {
         keyMap[i] = letterMap[lettersOnly[i]];
@@ -417,7 +472,6 @@
       box.textContent = msg;
     }
 
-    // TEK TIKLA: PDF -> Otomatik Soru & 5 Şık + Cevap Anahtarı -> Sınav Odası'na Ekle
     async function autoConvertPdfToExam(file) {
       if (!file) return;
       const titleInput = document.getElementById("bulkPackTitleInput");
@@ -963,6 +1017,117 @@
       }
     ];
 
+    // --- ÖĞRENCİ YORUMLARI (YILDIZ + YORUM) ---
+    const defaultReviews = [
+      {
+        id: "rev-1",
+        name: "Merve K.",
+        exam: "KPSS Lisans",
+        rating: 5,
+        date: "22.12.2026",
+        comment: "Sınav odasında süre tutarak çözmek çok faydalı oldu, sonuç ekranında yanlışların çözümünü görmek büyük avantaj."
+      },
+      {
+        id: "rev-2",
+        name: "Emre T.",
+        exam: "TYT",
+        rating: 5,
+        date: "22.12.2026",
+        comment: "Arkadaş grubuyla aynı oda kodunu paylaşıp yarışmak çalışmayı çok daha eğlenceli hale getirdi."
+      }
+    ];
+
+    function setRating(val) {
+      document.getElementById("reviewRatingInput").value = val;
+      document.querySelectorAll(".star-btn").forEach((btn, idx) => {
+        btn.classList.toggle("text-amber-400", idx < val);
+        btn.classList.toggle("text-slate-300", idx >= val);
+      });
+    }
+
+    function getReviews() {
+      try {
+        const saved = localStorage.getItem("sy_reviews");
+        if (saved) return JSON.parse(saved);
+      } catch {}
+      return defaultReviews;
+    }
+
+    function saveReviews(list) {
+      try {
+        localStorage.setItem("sy_reviews", JSON.stringify(list));
+      } catch {}
+    }
+
+    function submitReview() {
+      const name = document.getElementById("reviewNameInput").value.trim() || "Aday";
+      const exam = document.getElementById("reviewExamInput").value;
+      const rating = parseInt(document.getElementById("reviewRatingInput").value, 10) || 5;
+      const comment = document.getElementById("reviewCommentInput").value.trim();
+
+      if (!comment) {
+        alert("Lütfen önce yorumunu yaz.");
+        return;
+      }
+
+      const today = new Date().toLocaleDateString("tr-TR");
+      const list = getReviews();
+      list.unshift({ id: "rev-" + Date.now(), name, exam, rating, date: today, comment });
+      saveReviews(list);
+
+      document.getElementById("reviewCommentInput").value = "";
+      setRating(5);
+      renderReviews();
+      alert("Puanın ve yorumun eklendi, teşekkürler!");
+    }
+
+    function deleteReview(id) {
+      if (!isAdminMode()) return;
+      if (!confirm("Bu yorumu silmek istediğine emin misin?")) return;
+      const list = getReviews().filter(r => r.id !== id);
+      saveReviews(list);
+      renderReviews();
+    }
+
+    function renderReviews() {
+      const list = getReviews();
+      const container = document.getElementById("reviewsList");
+      const admin = isAdminMode();
+
+      if (list.length > 0) {
+        const avg = (list.reduce((acc, r) => acc + r.rating, 0) / list.length).toFixed(1);
+        document.getElementById("avgRatingText").textContent = avg + " ★";
+        document.getElementById("totalReviewsText").textContent = list.length + " yorum";
+      } else {
+        document.getElementById("avgRatingText").textContent = "-";
+        document.getElementById("totalReviewsText").textContent = "0 yorum";
+      }
+
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500 col-span-full">Henüz yorum yapılmamış. İlk yorumu sen bırak!</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(r => {
+        const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-amber-500 font-bold text-base tracking-tight">${stars}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${r.exam}</span>
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed">${r.comment}</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-400">
+              <span class="font-semibold text-slate-700">${r.name} • <span class="font-normal text-slate-400">${r.date}</span></span>
+              ${admin ? `<button onclick="deleteReview('${r.id}')" class="text-rose-600 hover:underline font-semibold">Sil</button>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
     function isAdminMode() {
       return window.location.hash === "#adminck";
     }
@@ -979,6 +1144,7 @@
       updateAdminVisibility();
       refreshExamDropdowns();
       renderQuestions();
+      renderReviews();
     });
 
     function getQuestions() {
@@ -1060,11 +1226,13 @@
       document.getElementById("roomSection").classList.add("hidden");
       document.getElementById("blogSection").classList.add("hidden");
       document.getElementById("qaSection").classList.add("hidden");
+      document.getElementById("reviewsSection").classList.add("hidden");
 
       document.getElementById("tabBtnProducts").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
       document.getElementById("tabBtnRoom").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition";
       document.getElementById("tabBtnBlog").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
       document.getElementById("tabBtnQa").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
+      document.getElementById("tabBtnReviews").className = "px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition";
 
       if (tab === "room") {
         document.getElementById("roomSection").classList.remove("hidden");
@@ -1079,6 +1247,10 @@
         document.getElementById("qaSection").classList.remove("hidden");
         document.getElementById("tabBtnQa").className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
         renderQuestions();
+      } else if (tab === "reviews") {
+        document.getElementById("reviewsSection").classList.remove("hidden");
+        document.getElementById("tabBtnReviews").className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
+        renderReviews();
       } else {
         document.getElementById("productsSection").classList.remove("hidden");
         document.getElementById("tabBtnProducts").className = "px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-700 text-white transition";
@@ -1182,6 +1354,7 @@
     renderProducts();
     refreshExamDropdowns();
     updateAdminVisibility();
+    renderReviews();
   </script>
 </body>
 </html>
