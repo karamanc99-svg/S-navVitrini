@@ -29,6 +29,9 @@
         <button onclick="switchTab('qa')" id="tabBtnQa" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition">
           Soru - Cevap
         </button>
+        <button onclick="buyCoffee()" class="px-3.5 py-2 text-sm font-semibold rounded-xl border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 transition">
+          ☕ Kahve Ismarla
+        </button>
       </div>
     </div>
   </header>
@@ -61,13 +64,13 @@
     <!-- 2. BÖLÜM: ZAMAN AYARLI BİREYSEL & GRUP SINAV ODASI -->
     <div id="roomSection" class="hidden space-y-6">
 
-      <!-- YÖNETİCİ PANELİ: TEK TIKLA PDF -> ŞIKLANABİLİR SINAV (#adminck) -->
+      <!-- YÖNETİCİ PANELİ: TEK TIKLA PDF -> ŞIKLANABİLİR SINAV + CEVAP ANAHTARI (#adminck) -->
       <section id="adminExamPanel" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900 mb-1">Yönetici Modu (#adminck)</span>
-            <h2 class="text-xl font-extrabold text-slate-900">Tek Tıkla PDF Yükle → Otomatik 5 Şıklı Sınav Yap</h2>
-            <p class="text-xs text-slate-600">PDF dosyanı seçmen yeterli. Sistem tüm soruları, şıkları (A–E) ve varsa cevapları otomatik ayırıp doğrudan Sınav Odası'na ekler.</p>
+            <h2 class="text-xl font-extrabold text-slate-900">Tek Tıkla PDF Yükle + Cevap Anahtarı Tanımla</h2>
+            <p class="text-xs text-slate-600">PDF dosyasını seç; istersen cevap anahtarını da yukarıdaki kutuya yapıştır, sistem otomatik eşleştirsin.</p>
           </div>
           <button onclick="exportBanksCode()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
             Kod Olarak Kopyala (Kalıcı Yap)
@@ -75,12 +78,18 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- SOL: TEK TIK PDF YÜKLEME -->
-          <div class="bg-white p-5 rounded-xl border border-indigo-200 space-y-4">
+          <!-- SOL: TEK TIK PDF YÜKLEME + CEVAP ANAHTARI -->
+          <div class="bg-white p-5 rounded-xl border border-indigo-200 space-y-3">
             <h3 class="text-sm font-bold text-indigo-900">1. PDF Dosyasını Seç (Anında Dönüştürülür)</h3>
             <input type="text" id="bulkPackTitleInput" placeholder="Deneme Adı (boş bırakırsan PDF adı kullanılır)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
 
-            <label for="pdfFileInput" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-indigo-300 rounded-2xl cursor-pointer bg-indigo-50/70 hover:bg-indigo-100/70 transition p-4 text-center">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Cevap Anahtarı (İsteğe Bağlı – PDF'te yoksa buradan gir)</label>
+              <textarea id="answerKeyInput" rows="2" placeholder="Örn: 1-B 2-C 3-A 4-D 5-E  veya sadece  BCADE" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl bg-slate-50"></textarea>
+              <p class="text-[11px] text-slate-500 mt-1">Boş bırakırsan PDF içindeki <code>Cevap: B</code> satırları otomatik okunur.</p>
+            </div>
+
+            <label for="pdfFileInput" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-indigo-300 rounded-2xl cursor-pointer bg-indigo-50/70 hover:bg-indigo-100/70 transition p-4 text-center">
               <span class="text-sm font-bold text-indigo-800">PDF Seçmek İçin Tıkla</span>
               <span class="text-xs text-indigo-600 mt-1">Seçtiğin anda otomatik okunur ve 5 şıklı teste dönüşür</span>
               <input type="file" id="pdfFileInput" accept="application/pdf" class="hidden" onchange="autoConvertPdfToExam(this.files[0])" />
@@ -92,7 +101,7 @@
           <!-- SAĞ: YÜKLÜ DENEMELER LİSTESİ -->
           <div class="bg-white p-5 rounded-xl border border-amber-200 space-y-3">
             <h3 class="text-sm font-bold text-slate-900">2. Yüklü Denemeler (Kullanıcıların Gördüğü Liste)</h3>
-            <div id="adminPackList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+            <div id="adminPackList" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
           </div>
         </div>
       </section>
@@ -236,6 +245,9 @@
             <button onclick="switchTab('products')" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition">
               PDF Deneme Setlerini İncele
             </button>
+            <button onclick="buyCoffee()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-sm font-bold transition shadow-sm">
+              ☕ Bana Kahve Ismarla (₺20)
+            </button>
           </div>
         </div>
 
@@ -292,7 +304,20 @@
 
   </main>
 
-  <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+  <!-- Kahve Ismarla Destek Şeridi -->
+  <section class="max-w-6xl mx-auto px-4 w-full mt-10">
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div>
+        <h3 class="text-base font-extrabold text-amber-950">☕ İçeriklerden memnun kaldıysan destek olabilirsin</h3>
+        <p class="text-xs sm:text-sm text-amber-800 mt-0.5">Yeni ücretsiz denemeler ve soru havuzları eklemem için isteğe bağlı bir kahve ısmarlayabilirsin.</p>
+      </div>
+      <button onclick="buyCoffee()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-sm font-bold transition whitespace-nowrap shadow-sm">
+        ☕ Bana Kahve Ismarla (₺20)
+      </button>
+    </div>
+  </section>
+
+  <footer class="bg-white border-t border-slate-200 py-6 mt-6">
     <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
       SınavYeri • Tüm denemeler dijital PDF formatındadır ve satın alma sonrası anında indirilebilir.
     </div>
@@ -335,8 +360,46 @@
   </div>
 
   <script>
+    // =========================================================================
+    // KAHVE ISMARLA (₺20) SHOPİER LİNKİNİ AŞAĞIDAKİ TIRNAK İÇİNE YAPIŞTIR:
+    // =========================================================================
+    const coffeeTipLink = "";
+
+    function buyCoffee() {
+      const link = (coffeeTipLink || "").trim();
+      if (!link) {
+        alert("Bana Kahve Ismarla (₺20) için henüz Shopier bağlantısı eklenmemiş.");
+        return;
+      }
+      window.open(link, "_blank", "noopener,noreferrer");
+    }
+
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    function parseAnswerKey(raw) {
+      const letterMap = { A: 0, B: 1, C: 2, D: 3, E: 4 };
+      const cleaned = (raw || "").toUpperCase().trim();
+      if (!cleaned) return {};
+
+      const keyMap = {};
+      // Format 1: 1-B 2-C 3.A 4)D 5:E
+      const pairs = [...cleaned.matchAll(/(\d+)\s*[\-\.\)\:\s]\s*([A-E])/g)];
+      if (pairs.length > 0) {
+        pairs.forEach(m => {
+          const qIdx = parseInt(m[1], 10) - 1;
+          if (qIdx >= 0) keyMap[qIdx] = letterMap[m[2]];
+        });
+        return keyMap;
+      }
+
+      // Format 2: Sadece harfler (ör: BCADE veya B C A D E)
+      const lettersOnly = cleaned.replace(/[^A-E]/g, "");
+      for (let i = 0; i < lettersOnly.length; i++) {
+        keyMap[i] = letterMap[lettersOnly[i]];
+      }
+      return keyMap;
     }
 
     function showPdfStatus(msg, isError = false) {
@@ -354,11 +417,13 @@
       box.textContent = msg;
     }
 
-    // TEK TIKLA: PDF -> Otomatik Soru & 5 Şık -> Doğrudan Sınav Odası'na Ekle
+    // TEK TIKLA: PDF -> Otomatik Soru & 5 Şık + Cevap Anahtarı -> Sınav Odası'na Ekle
     async function autoConvertPdfToExam(file) {
       if (!file) return;
       const titleInput = document.getElementById("bulkPackTitleInput");
+      const keyInput = document.getElementById("answerKeyInput");
       const title = titleInput.value.trim() || file.name.replace(/\.pdf$/i, "");
+      const manualKeyMap = parseAnswerKey(keyInput ? keyInput.value : "");
 
       showPdfStatus("PDF okunuyor ve şıklanabilir sorulara çevriliyor...");
 
@@ -386,7 +451,6 @@
           fullText += pageText.trim() + "\n";
         }
 
-        // Yan yana duran A) ... B) ... C) ... D) ... E) ... şıklarını da ayrı satırlara böl
         let normalized = fullText
           .replace(/\s+([A-E]\s*[\)\.\-]\s+)/g, "\n$1")
           .replace(/\s+((?:Doğru\s*)?Cevap\s*[:\-])/gi, "\n$1")
@@ -400,11 +464,16 @@
         function pushCurrent() {
           if (current && current.q && current.options.filter(Boolean).length >= 2) {
             while (current.options.length < 5) current.options.push("-");
+            const qIndex = parsedQuestions.length;
+            const resolvedAnswer = manualKeyMap[qIndex] !== undefined
+              ? manualKeyMap[qIndex]
+              : (current.answer !== null ? current.answer : 0);
+
             parsedQuestions.push({
               q: current.q.trim(),
               options: current.options.slice(0, 5),
-              answer: current.answer !== null ? current.answer : 0,
-              explain: current.explain.trim() || "Açıklama PDF'ten otomatik alınmadı."
+              answer: resolvedAnswer,
+              explain: current.explain.trim() || "Açıklama eklenmemiş."
             });
           }
         }
@@ -441,13 +510,37 @@
         saveExamPacks(packs);
 
         titleInput.value = "";
+        if (keyInput) keyInput.value = "";
         document.getElementById("pdfFileInput").value = "";
         refreshExamDropdowns();
-        showPdfStatus(`Eklendi! "${title}" — Toplam ${parsedQuestions.length} soru şıklanabilir olarak Sınav Odası'na eklendi.`);
+
+        const keyCount = Object.keys(manualKeyMap).length;
+        const extra = keyCount > 0 ? ` (${keyCount} cevap anahtarı eşleştirildi)` : " (Cevap anahtarı sonradan da güncellenebilir)";
+        showPdfStatus(`Eklendi! "${title}" — Toplam ${parsedQuestions.length} soru${extra}.`);
       } catch (err) {
         console.error(err);
         showPdfStatus("PDF okunurken hata oluştu. Şifresiz ve metin tabanlı bir PDF seçtiğinden emin ol.", true);
       }
+    }
+
+    function updatePackAnswerKey(packId) {
+      const packs = getExamPacks();
+      const pack = packs.find(p => p.id === packId);
+      if (!pack) return;
+      const input = prompt(`"${pack.title}" için cevap anahtarını yapıştır:\n(Örn: 1-B 2-C 3-A veya BCADE)`);
+      if (!input) return;
+      const keyMap = parseAnswerKey(input);
+      const count = Object.keys(keyMap).length;
+      if (!count) {
+        alert("Geçerli cevap anahtarı algılanamadı.");
+        return;
+      }
+      pack.questions.forEach((q, idx) => {
+        if (keyMap[idx] !== undefined) q.answer = keyMap[idx];
+      });
+      saveExamPacks(packs);
+      refreshExamDropdowns();
+      alert(`${count} sorunun doğru cevabı güncellendi!`);
     }
 
     const products = [
@@ -591,9 +684,12 @@
 
       if (packListEl) {
         packListEl.innerHTML = packs.map(p => `
-          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
             <span class="font-semibold text-slate-800">${p.title} <span class="text-slate-500 font-normal">(${p.questions.length} soru)</span></span>
-            <button onclick="deleteExamPack('${p.id}')" class="text-rose-600 hover:underline font-semibold">Sil</button>
+            <div class="flex items-center gap-2">
+              <button onclick="updatePackAnswerKey('${p.id}')" class="text-indigo-700 hover:underline font-semibold">Cevap Anahtarı</button>
+              <button onclick="deleteExamPack('${p.id}')" class="text-rose-600 hover:underline font-semibold">Sil</button>
+            </div>
           </div>
         `).join("");
       }
